@@ -150,6 +150,7 @@ try {
           await page.waitForFunction(() => window.__animals && document.querySelector('#species'), { timeout: 60000, polling: 100 });
           await delay(1500);
           await sva(); await shot('animals-idle');
+          await sva();
           await page.click('#a-run');
           await page.waitForFunction(() => window.__animals.sim.agent.state === 'flee', { timeout: 30000, polling: 50 }).catch(() => note('animals', 'the cat did not flee from a runner'));
           await delay(700);

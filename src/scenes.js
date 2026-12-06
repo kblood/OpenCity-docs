@@ -11,7 +11,8 @@ import anchorDoc from '@repo/src/vendor/vehicles/aster_sedan.anchors.json';
 import { createViewer, loadGLB } from './viewer.js';
 import { $, h, url } from './common.js';
 
-const VICTIM_NUDGE = 0.5; // metres, outward from the car side along the door normal
+const VICTIM_NUDGE = 0.35; // metres, along the car's travel axis
+const THIEF_BACK = 0.5;    // metres, outward from the car side along the door normal
 const MODEL = 'aster_sedan';
 const CAR_START = [-1.8, 0, 0];
 const P = [0, 0, 0], Q = [0, 0, 0, 1];
@@ -235,8 +236,10 @@ export async function mountScenes(host, { onReady } = {}) {
           scene2.update(dt); st.phase = scene2.phase;
           if (scene2.phase === 'pull') {
             st.pullT = (st.pullT ?? 0) + dt;
-            const victim = taken[1];
-            if (victim?.busy) victim.character.root.position.x += (def.from && def.from[0] > 0 ? 1 : -1) * VICTIM_NUDGE * Math.sin(Math.PI * Math.min(1, st.pullT / 4));
+            const [thiefP, victim] = taken, bump = Math.sin(Math.PI * Math.min(1, st.pullT / 4)), out = def.from && def.from[0] > 0 ? 1 : -1;
+            // the thief steps back from the car side, the victim slides forward along it: the two bodies no longer share space
+            if (thiefP?.busy) thiefP.character.root.position.x += out * THIEF_BACK * bump;
+            if (victim?.busy) victim.character.root.position.z += VICTIM_NUDGE * bump;
           }
         }
         if (st.driving) { st.driveT += dt; driveCar(dt, st.driveT); st.phase = 'drive-off'; }
