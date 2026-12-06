@@ -48,7 +48,7 @@ const round = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
     const entry = {
       id: w.id, name: w.name, class: w.class, slot: catalog.classes[w.class]?.slot, handling: catalog.classes[w.class]?.handling,
       description: w.description, hands: w.hands, dimensions: w.dimensions, model: w.model.lod0,
-      provenance: w.provenance, licence: w.licence,
+      animClass: w.animClass, holster: w.holster, provenance: w.provenance, licence: w.licence,
     };
     if (f) {
       entry.firearm = {

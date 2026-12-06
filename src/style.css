@@ -170,3 +170,12 @@ table.kv td { font-family: var(--mono); padding: 3px 0; }
 .plain code, .panel code { overflow-wrap: anywhere; }
 .grid2 > * { min-width: 0; }
 @media (max-width: 640px) { .sl { grid-template-columns: 1fr 70px; } .sl > span:first-child { grid-column: 1 / -1; } .sl input[type=range] { width: 100%; } .grid2 { grid-template-columns: minmax(0, 1fr); } .tabs { overflow-x: auto; } .tabs button { white-space: nowrap; } }
+
+/* weapon usage demo */
+.clips { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); margin-top: 10px; }
+.clips .clip { text-align: left; display: grid; gap: 3px; align-content: start; padding: 10px 12px; }
+.clips .clip small { color: var(--muted); font-size: .78rem; line-height: 1.3; }
+.clips .clip .tag { font-size: .7rem; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); }
+.clips .clip.specific .tag { color: var(--accent2); }
+.clips .clip[aria-pressed="true"] { border-color: var(--accent); }
+#usage { margin-top: 22px; }

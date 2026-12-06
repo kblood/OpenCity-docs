@@ -1,8 +1,10 @@
 # OpenCity-docs
 
-The public showcase and documentation site for [OpenCity](https://github.com/kblood/OpenCity): live viewers (animations and scripted scenes, animals, weapons, vehicles, radio, city design), the design documents, and credits. Live at <https://www.dionysus.dk/webxr/OpenCity/docs/>.
+The public showcase and documentation site for [OpenCity](https://github.com/kblood/OpenCity): live viewers (animations and scripted scenes, how the animation system works, animals, weapons with a usage demo each, vehicles, radio, city design), the design documents, and credits. Live at <https://www.dionysus.dk/webxr/OpenCity/docs/>.
 
 The site is built from a **pinned OpenCity commit** (`opencity.lock.json`), the way OpenCity pins GameSystems. Pages import the game's own modules and read its data; the design documents are OpenCity's `docs/**` rendered from the pinned copy. MIT licence.
+
+Needs Node 22.18 or newer (OpenCity's vendor restore step reads TypeScript sources directly).
 
 ```
 npm ci

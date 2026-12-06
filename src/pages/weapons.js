@@ -49,7 +49,7 @@ try {
       h('div', {}, h('div', { class: 'viewport', id: 'vp' }, h('div', { class: 'hud' }, h('span', { id: 'vp-title' }), h('span', {}, 'drag to orbit, scroll to zoom')), h('div', { class: 'loading', id: 'loading' }, 'Loading model...')),
         h('div', { class: 'toolbar' }, h('button', { class: 'primary', id: 'fire', hidden: true }, 'Fire (play sound)'), h('button', { id: 'spin', 'aria-pressed': 'false' }, 'Auto-rotate'),
           h('span', { class: 'muted small', id: 'model-note' })),
-        h('div', { id: 'details' }))));
+        h('div', { id: 'details' }), h('section', { id: 'usage' }))));
 
   const picker = $('#picker');
   const buttons = new Map();
@@ -72,6 +72,29 @@ try {
   });
   viewer.onFrame = null;
   let token = 0;
+  let demo = null, demoToken = 0;
+  async function showDemo(w, auto) {
+    const mine = ++demoToken;
+    demo?.dispose(); demo = null; window.__wdemo = null;
+    const box = $('#usage');
+    const hostEl = h('div', { id: 'usage-host' });
+    const start = async () => {
+      hostEl.replaceChildren(h('p', { class: 'muted' }, 'Loading the demo...'));
+      try {
+        const { mountWeaponDemo } = await import('../weapon-demo.js');
+        if (mine !== demoToken) return;
+        const api = await mountWeaponDemo(hostEl, w, { playSound: fire });
+        if (mine !== demoToken) { api.dispose(); return; }
+        demo = api; window.__wdemo = api;
+        document.body.dataset.demo = w.id;
+      } catch (error) { console.error(error); hostEl.replaceChildren(h('p', { class: 'err' }, `The usage demo could not start: ${error.message}`)); }
+    };
+    delete document.body.dataset.demo;
+    box.replaceChildren(h('h2', {}, 'Usage demo and animation set'),
+      h('p', { class: 'muted' }, 'Watch a character use this weapon, step by step, and play each animation of its set on its own. Loaded on demand.'),
+      h('button', { class: 'primary', id: 'wd-load', onclick: start }, 'Load the usage demo'), hostEl);
+    if (auto) start();
+  }
 
   async function select(id, push = true) {
     const w = weapons.find(x => x.id === id) ?? weapons[0];
@@ -83,6 +106,7 @@ try {
     $('#fire').hidden = !w.sound;
     $('#fire').onclick = () => fire(w.sound).catch(console.error);
     $('#details').replaceChildren(detail(w));
+    showDemo(w, location.search.includes('demo'));
     try {
       const gltf = await loadGLB(url(`models/weapons/${w.model}`));
       if (mine !== token) { disposeObject(gltf.scene); return; }

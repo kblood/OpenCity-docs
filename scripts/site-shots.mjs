@@ -52,9 +52,9 @@ try {
     const page = await browser.newPage();
     await page.setViewport(viewport);
     let tag = '';
-    const note = (kind, text) => { problems.push({ vp: vpName, page: tag, kind, text }); console.log(`PROBLEM [${vpName} ${tag}] ${kind}: ${text}`); };
+    const note = (kind, text) => { if (problems.length > 60) return; problems.push({ vp: vpName, page: tag, kind, text }); console.log(`PROBLEM [${vpName} ${tag}] ${kind}: ${text}`); };
     page.on('console', m => { if (m.type() === 'error') note('console', m.text()); });
-    page.on('pageerror', e => note('pageerror', e.message));
+    page.on('pageerror', e => note('pageerror', (e.stack ?? e.message).split(String.fromCharCode(10)).slice(0, 3).join(' | ')));
     page.on('requestfailed', r => { if (!/ERR_ABORTED/.test(r.failure()?.errorText ?? '')) note('requestfailed', `${r.url()} ${r.failure()?.errorText}`); });
     page.on('response', r => { if (r.status() >= 400) note('http', `${r.status()} ${r.url()}`); });
     const shot = async name => { await page.screenshot({ path: join(out, `${vpName}-${name}.png`) }); report.push(`${vpName}-${name}.png`); };
@@ -160,6 +160,45 @@ try {
           await delay(5000);
           await sva(); await shot('animals-dog');
           await overflow();
+        } else if (name === 'weapons') {
+          await open('weapons');
+          await delay(1500);
+          await shot('weapons');
+          await overflow();
+          // usage demos: a pistol, a rifle, a blade, a blunt weapon and the grenade, each caught mid-action
+          const demos = (arg('demos', 'kestrel,tern,dagger,bat,pip')).split(',');
+          for (const id of demos) {
+            tag = `weapons demo ${id}`;
+            await page.goto(`${base}weapons.html?demo#${id}`, { waitUntil: 'load', timeout: 60000 });
+            await page.reload({ waitUntil: 'load' });
+            await page.waitForFunction(i => window.__wdemo && document.body.dataset.demo === i, { timeout: 90000, polling: 100 }, id);
+            const focus = () => page.evaluate(() => document.querySelector('#wd-vp').scrollIntoView({ block: 'center' }));
+            const w = fn => page.waitForFunction(fn, { timeout: 60000, polling: 40 });
+            await focus();
+            const cls = await page.evaluate(() => window.__wdemo.descriptor.cls ?? window.__wdemo.descriptor.class ?? '?');
+            if (['kestrel', 'tern'].includes(id)) {
+              await page.evaluate(() => window.__wdemo.setRate(0.12));
+              await w(() => window.__wdemo.state().counters.shots >= 2);
+              await page.evaluate(() => window.__wdemo.setPaused(true)); await delay(300); await shot(`weapons-${id}-fire`);
+              await page.evaluate(() => { window.__wdemo.setRate(1); window.__wdemo.setPaused(false); window.__wdemo.setCamera('shoulder'); });
+              await w(() => window.__wdemo.phase === 'reload' && window.__wdemo.state().out.reloadProgress > 0.45);
+              await page.evaluate(() => { window.__wdemo.setPaused(true); window.__wdemo.setCamera('close'); }); await delay(300); await shot(`weapons-${id}-reload`);
+              await page.evaluate(() => window.__wdemo.setPaused(false));
+            } else if (id === 'pip') {
+              await w(() => window.__wdemo.phase === 'flight' && window.__wdemo.state().grenade);
+              await delay(400); await shot(`weapons-${id}-throw`);
+              await w(() => { const g = window.__wdemo.state().grenade; return g && g.t > 3.6; });
+              await page.evaluate(() => window.__wdemo.setPaused(true)); await delay(300); await shot(`weapons-${id}-blast`);
+            } else {
+              await page.evaluate(() => window.__wdemo.setRate(0.2));
+              await w(() => window.__wdemo.state().out.swing.contact);
+              await page.evaluate(() => window.__wdemo.setPaused(true)); await delay(300); await shot(`weapons-${id}-contact`);
+              await page.evaluate(() => { window.__wdemo.setRate(1); window.__wdemo.setPaused(false); window.__wdemo.setCamera('side'); });
+              await delay(1500); await shot(`weapons-${id}-swing`);
+            }
+            console.log(`weapon demo ${id} [${vpName}] class ${cls}`, JSON.stringify(await page.evaluate(() => window.__wdemo.state())));
+            await overflow();
+          }
         } else {
           await open(name);
           await delay(name === 'weapons' || name === 'vehicles' || name === 'city' ? 2500 : 600);
