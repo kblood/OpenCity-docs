@@ -16,13 +16,25 @@ import { createWeaponPose, weaponDescriptor } from '@repo/src/vendor/extensions/
 import { CLASSES, CLASS_ALIASES, RELOADS, classOf } from '@repo/src/vendor/extensions/weapon-pose/classes.js';
 import { stepProjectile, throwVelocity } from '@repo/src/game/combat/throwables.js';
 
-const camerasFor = d => ({
-  side: { label: 'Side', pos: [d > 8 ? 4 + d * 1.15 : d > 3 ? 3.4 + d * 0.5 : 3.2, d > 8 ? 2.6 : 1.6, d * 0.5 + 0.4], target: [0, 1.2, d * 0.5] },
-  shoulder: { label: 'Over the shoulder', pos: [-0.75, 1.75, -1.7], target: [0, 1.35, Math.max(d, 3)] },
-  front: { label: 'Front', pos: [1.5, 1.6, d > 3 ? d * 0.5 + 2.2 : 3.4], target: [0, 1.2, d > 3 ? 0.4 : 0.3] },
-  close: { label: 'Close', pos: [1.5, 1.4, 1.5], target: [0, 1.25, 0.45] },
-  top: { label: 'Top down', pos: [0.3, 5 + d, d * 0.5 + 0.8], target: [0, 0, d * 0.5] },
-});
+/** Distance at which a box of the given half-width and half-height fits the view: vertical FOV and aspect decide which one binds. */
+export function fitDistance(halfW, halfH, fovDeg, aspect, margin = 1.18) {
+  const t = Math.tan((fovDeg * Math.PI / 180) / 2);
+  return Math.max(halfH / t, halfW / (t * Math.max(aspect, 0.2))) * margin;
+}
+
+/** The side and top cameras fit the whole action (thrower, target and blast) to the viewport, pulling back on portrait screens. */
+const camerasFor = (d, extra = 0, fov = 36, aspect = 1.6) => {
+  const z0 = -0.9, z1 = d + extra + 0.6, mid = (z0 + z1) / 2, hw = (z1 - z0) / 2;
+  const sideD = fitDistance(hw, d > 8 ? 1.9 : 1.3, fov, aspect);
+  const topH = fitDistance(Math.max(hw, 1.5), 1.5, fov, aspect);
+  return {
+    side: { label: 'Side', pos: [Math.max(sideD, 3.2), (d > 3 ? 1.6 : 1.5) + sideD * 0.08, mid], target: [0, 1.0, mid] },
+    shoulder: { label: 'Over the shoulder', pos: [-0.75, 1.75, -1.7], target: [0, 1.35, Math.max(d, 3)] },
+    front: { label: 'Front', pos: [1.5, 1.6, d > 3 ? d * 0.5 + 2.2 : 3.4], target: [0, 1.2, d > 3 ? 0.4 : 0.3] },
+    close: { label: 'Close', pos: [1.5, 1.4, 1.5], target: [0, 1.25, 0.45] },
+    top: { label: 'Top down', pos: [0.3, topH + 1, mid], target: [0, 0, mid] },
+  };
+};
 
 
 /** The pose class for a catalog entry: an explicit animClass, else the catalog class, else (for the coarse melee-blade / melee-blunt
@@ -63,7 +75,8 @@ export async function mountWeaponDemo(host, w, { playSound } = {}) {
   const swingKinds = Object.keys(C.swings ?? {});
 
   const dummyDistance = throwable ? 9.5 : melee ? 0.75 + (w.melee?.reach ?? 0.4) * 0.55 + (w.melee?.length ?? 0.4) * 0.4 : 6;
-  const CAMERAS = camerasFor(dummyDistance);
+  const blastExtra = throwable ? Math.min(w.throwable.radius ?? 5, 4.5) : 0;
+  let CAMERAS = camerasFor(dummyDistance, blastExtra);
   const camButtons = Object.entries(CAMERAS).map(([id, c]) => h('button', { 'data-cam': id, onclick: () => setCamera(id) }, c.label));
   const playBtn = h('button', { id: 'wd-play', onclick: () => setPaused(!paused) }, 'Pause');
   const restartBtn = h('button', { id: 'wd-restart', onclick: () => restart() }, 'Restart');
@@ -321,12 +334,18 @@ export async function mountWeaponDemo(host, w, { playSound } = {}) {
 
   function setPaused(v) { paused = v; playBtn.textContent = v ? 'Play' : 'Pause'; playBtn.setAttribute('aria-pressed', String(v)); }
   let followCam = null;
+  let currentCam = 'side';
   function setCamera(name) {
+    CAMERAS = camerasFor(dummyDistance, blastExtra, camera.fov, camera.aspect || 1.6);
     const c = CAMERAS[name]; if (!c) return;
+    currentCam = name;
     camera.position.set(...c.pos); controls.target.set(...c.target); controls.update(); viewer.invalidate();
     camButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cam === name)));
   }
   setCamera('side');
+  const fitObserver = new ResizeObserver(() => { if (!manualCam) setCamera(currentCam); });
+  let manualCam = false;
+  fitObserver.observe(vp);
 
   reset();
   viewer.onFrame = rawDt => {
@@ -370,6 +389,7 @@ export async function mountWeaponDemo(host, w, { playSound } = {}) {
       counters: { ...counters }, grenade: grenade.live && { t: grenade.live.t, y: grenade.live.position[1], z: grenade.live.position[2], resting: grenade.live.resting } }),
     waitPhase: name => phase === name,
     dispose() {
+      fitObserver.disconnect();
       viewer.onFrame = null;
       for (const f of fx) { scene.remove(f.mesh); }
       fx.length = 0;
