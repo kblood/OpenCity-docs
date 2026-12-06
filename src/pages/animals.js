@@ -1,6 +1,7 @@
 import { chrome, $, h, getJSON, url, fmt, ready, fail } from '../common.js';
 import { createViewer } from '../viewer.js';
 import { fitDistance } from '../camera-fit.js';
+import { createPerson } from '../person.js';
 // The game's own animal code: the GameSystems fauna simulation (states, fear, trust), the clip chooser and the creature-kit loader.
 import { createFaunaSystem } from '@repo/src/vendor/extensions/fauna/index.js';
 import { clipFor, footNoise, vocalCaption } from '@repo/src/game/animals/logic.js';
@@ -28,7 +29,7 @@ try {
     h('h1', {}, 'Animals'),
     h('p', { class: 'lede' }, `The city's animals are the game's own fauna code: the GameSystems fauna simulation decides what each animal does, and the game picks the baked creature-kit clip that shows it. ${data.species.length} species are defined; cats and dogs have 3D models, pigeons and gulls are drawn as instanced birds, and the rest exist as data only.`),
     h('h2', {}, 'Try the behaviours'),
-    h('p', { class: 'muted' }, 'A cat or dog on a small lawn, with a person (the blue marker) you can send toward it. The animal is simulated by the same createFaunaSystem the game runs; what you see is its state, its body-language cue and the clip the game would play.'),
+    h('p', { class: 'muted' }, 'A cat or dog on a small lawn, with a person (the game's CharacterCreator avatar, on the game's walk, run and back-pedal clips) you can send toward it. The animal is simulated by the same createFaunaSystem the game runs; what you see is its state, its body-language cue and the clip the game would play.'),
     h('div', { class: 'toolbar' }, h('label', {}, 'Species ', h('select', { id: 'species' }, modelled.map(s => h('option', { value: s.id }, s.id)))),
       h('label', {}, 'Individual ', h('select', { id: 'indiv' })),
       h('label', {}, 'Time ', h('input', { id: 'tspeed', type: 'range', min: '0.25', max: '3', step: '0.05', value: '1' }), h('span', { id: 'tspeedv' }, '1.00x')),
@@ -113,14 +114,7 @@ async function startSandbox(data) {
   scene.add(field);
   const border = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(20, 0.02, 20)), new THREE.LineBasicMaterial({ color: '#e8f5c8' }));
   border.position.y = 0.02; scene.add(border);
-  const person = new THREE.Group();
-  const skin = new THREE.MeshStandardMaterial({ color: '#e0b48a', roughness: 0.7 });
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.8, 4, 10), new THREE.MeshStandardMaterial({ color: '#2f8fd0', roughness: 0.6 }));
-  body.position.y = 0.85;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), skin); head.position.y = 1.6;
-  const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.5, 10), new THREE.MeshStandardMaterial({ color: '#2a3a52', roughness: 0.8 })); legs.position.y = 0.25;
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 8), new THREE.MeshStandardMaterial({ color: '#ffd25a' }));
-  nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.6, 0.2); person.add(body, head, legs, nose); scene.add(person);
+  const person = await createPerson({ assetsURL: url('models/avatar/'), scene });
   const carMesh = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.3, 4.4), new THREE.MeshStandardMaterial({ color: '#b8453d', roughness: 0.5 }));
   carMesh.position.y = 0.7; carMesh.visible = false; scene.add(carMesh);
   controls.maxPolarAngle = Math.PI * 0.47;
@@ -223,15 +217,14 @@ async function startSandbox(data) {
     if (action) action.timeScale = a.gait === 'walk' || a.gait === 'run' ? a.rate : 1;
     sim.view.root.position.set(a.x, a.y, a.z);
     sim.view.root.rotation.set(0, a.heading, 0);
-    person.position.set(px.x, 0, px.z);
-    person.rotation.y = Math.atan2(a.x - px.x, a.z - px.z);
-    person.scale.y = sim.crouch ? 0.6 : 1;
+    person.update(dt * sim.rate, sim.mode, sim.crouch, Math.hypot(px.vx, px.vz), px.x, px.z, Math.atan2(a.x - px.x, a.z - px.z));
     { // fit the animal, the person and some run-off room into the view; the viewer's own orbit direction is kept
-      const cx = (a.x + px.x) / 2, cz = (a.z + px.z) / 2, span = Math.hypot(a.x - px.x, a.z - px.z);
+      const portrait = (camera.aspect || 1.6) < 1, wa = portrait ? 0.7 : 0.55;
+      const cx = a.x * wa + px.x * (1 - wa), cz = a.z * wa + px.z * (1 - wa), span = Math.hypot(a.x - px.x, a.z - px.z);
       const want = new THREE.Vector3(cx, 0.6, cz), before = controls.target.clone();
       controls.target.lerp(want, 0.08);
       const dir = camera.position.clone().sub(before).normalize();
-      const dist = Math.min(24, fitDistance(Math.max(span / 2 + 1.6, 2.4), 1.5, camera.fov, camera.aspect || 1.6));
+      const dist = Math.min(24, fitDistance(portrait ? Math.max(span * 0.42 + 0.8, 1.6) : Math.max(span / 2 + 0.9, 1.8), 1.1, camera.fov, camera.aspect || 1.6, 1.05));
       const cur = camera.position.distanceTo(before);
       camera.position.copy(controls.target).addScaledVector(dir, cur + (dist - cur) * 0.08);
     }

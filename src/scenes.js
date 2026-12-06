@@ -11,7 +11,7 @@ import anchorDoc from '@repo/src/vendor/vehicles/aster_sedan.anchors.json';
 import { createViewer, loadGLB } from './viewer.js';
 import { $, h, url } from './common.js';
 
-const VICTIM_NUDGE = 0.3; // metres, along the car's travel axis
+const VICTIM_NUDGE = 0.5; // metres, outward from the car side along the door normal
 const MODEL = 'aster_sedan';
 const CAR_START = [-1.8, 0, 0];
 const P = [0, 0, 0], Q = [0, 0, 0, 1];
@@ -221,7 +221,7 @@ export async function mountScenes(host, { onReady } = {}) {
 
     if (def.theft) {
       // The game's pair clips drag the victim through the thief's shoulder. The scene hands out its two puppets from the pool, so
-      // record them and, while the pull plays, slide the victim a little toward the car's front along the kerb (a bump that
+      // record them and, while the pull plays, slide the victim outward from the car side along the door's normal (a bump that
       // is back to zero when the pull ends), so the two bodies stay apart. The clips themselves are untouched.
       const taken = [];
       const spyPool = { get ready() { return pool.ready; }, take: look => { const p = pool.take(look); if (p) taken.push(p); return p; } };
@@ -236,7 +236,7 @@ export async function mountScenes(host, { onReady } = {}) {
           if (scene2.phase === 'pull') {
             st.pullT = (st.pullT ?? 0) + dt;
             const victim = taken[1];
-            if (victim?.busy) victim.character.root.position.z += VICTIM_NUDGE * Math.sin(Math.PI * Math.min(1, st.pullT / 4));
+            if (victim?.busy) victim.character.root.position.x += (def.from && def.from[0] > 0 ? 1 : -1) * VICTIM_NUDGE * Math.sin(Math.PI * Math.min(1, st.pullT / 4));
           }
         }
         if (st.driving) { st.driveT += dt; driveCar(dt, st.driveT); st.phase = 'drive-off'; }
