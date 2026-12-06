@@ -1,0 +1,147 @@
+// D1: screenshots and health check of the showcase site (site/), desktop and phone width.
+//   node <OpenCity>/scripts/gpu-run.mjs --lane=d1 --local -- node scripts/site-shots.mjs --base=https://www.dionysus.dk/webxr/OpenCity/docs/
+//   (run from the OpenCity-docs checkout)   ... node scripts/site-shots.mjs --dir=dist          (serves a local build)
+// Every page is loaded once per viewport; console errors, page errors, failed requests and HTTP >= 400 are collected and
+// the exit code is 1 when there is any. Extra shots: the car-theft scene mid pull-out, a radio station playing, an animal reacting.
+import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { extname, join, normalize, resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+
+// Browser plumbing comes from the OpenCity checkout (OPENCITY_DIR, default ./opencity): puppeteer-core, the GPU Chrome flags
+// and the polling floor. Run it through OpenCity's gpu-run (see content/site.md).
+const oc = resolve(process.env.SHOTS_OPENCITY_DIR ?? process.env.OPENCITY_DIR ?? 'opencity');
+const puppeteer = createRequire(join(oc, 'package.json'))('puppeteer-core');
+await import(pathToFileURL(join(oc, 'scripts/lib/polling-floor.mjs')).href);
+const { chromeArgs } = await import(pathToFileURL(join(oc, 'scripts/lib/chrome-args.mjs')).href);
+
+const arg = (name, fallback) => process.argv.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
+const out = resolve(arg('out', 'test-results/d1-site'));
+const only = arg('only', '').split(',').filter(Boolean);
+const chromePath = process.env.CHROME_PATH ?? (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
+mkdirSync(out, { recursive: true });
+
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.ogg': 'audio/ogg', '.md': 'text/markdown', '.svg': 'image/svg+xml', '.png': 'image/png' };
+let server, base = arg('base', '');
+const dir = arg('dir', '');
+if (dir) {
+  const rootDir = resolve(dir);
+  server = createServer((req, res) => {
+    const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^[/\\]+/, '');
+    let file = join(rootDir, path || 'index.html');
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+    if (!file.startsWith(rootDir) || !existsSync(file)) { res.writeHead(404); res.end('not found'); return; }
+    res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream', 'accept-ranges': 'bytes' });
+    createReadStream(file).pipe(res);
+  }).listen(0, '127.0.0.1');
+  await new Promise(r => server.once('listening', r));
+  base = `http://127.0.0.1:${server.address().port}/`;
+}
+if (!base) throw new Error('give --base=<url> or --dir=<dist-site>');
+if (!base.endsWith('/')) base += '/';
+
+const VIEWPORTS = [['desktop', { width: 1440, height: 900, deviceScaleFactor: 1 }], ['phone', { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]];
+const PAGES = ['index', 'animations', 'animals', 'weapons', 'vehicles', 'radio', 'city', 'docs', 'systems', 'credits'];
+const problems = [], report = [];
+
+const browser = await puppeteer.launch({ executablePath: chromePath, headless: true, args: chromeArgs({ extra: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox'] }) });
+try {
+  for (const [vpName, viewport] of VIEWPORTS) {
+    const page = await browser.newPage();
+    await page.setViewport(viewport);
+    let tag = '';
+    const note = (kind, text) => { problems.push({ vp: vpName, page: tag, kind, text }); console.log(`PROBLEM [${vpName} ${tag}] ${kind}: ${text}`); };
+    page.on('console', m => { if (m.type() === 'error') note('console', m.text()); });
+    page.on('pageerror', e => note('pageerror', e.message));
+    page.on('requestfailed', r => { if (!/ERR_ABORTED/.test(r.failure()?.errorText ?? '')) note('requestfailed', `${r.url()} ${r.failure()?.errorText}`); });
+    page.on('response', r => { if (r.status() >= 400) note('http', `${r.status()} ${r.url()}`); });
+    const shot = async name => { await page.screenshot({ path: join(out, `${vpName}-${name}.png`) }); report.push(`${vpName}-${name}.png`); };
+    const open = async (name, hash = '') => {
+      tag = name + hash;
+      await page.goto(`${base}${name}.html${hash}`, { waitUntil: 'load', timeout: 60000 });
+      await page.waitForFunction(() => document.body.dataset.ready, { timeout: 90000, polling: 100 });
+      if (await page.evaluate(() => document.body.dataset.ready) === 'error') note('page', `${name} reported a load error`);
+    };
+    const overflow = async () => {
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (wide > 2) note('layout', `horizontal overflow of ${wide}px`);
+    };
+    for (const name of PAGES) {
+      if (only.length && !only.includes(name)) continue;
+      try {
+        if (name === 'animations') {
+          await open('animations', '#scene:theft-driver');
+          await page.waitForFunction(() => window.__scene, { timeout: 90000, polling: 100 });
+          await delay(1500);
+          await shot('animations-theft-approach');
+          // mid pull-out: wait for the paired 'jack' clip, let it play a moment, freeze, then look from the door
+          await page.waitForFunction(() => window.__scene.state().phase === 'pull', { timeout: 60000, polling: 50 });
+          await delay(vpName === 'phone' ? 700 : 900);
+          await page.evaluate(() => { window.__scene.pause(true); window.__scene.setCamera('door'); });
+          await delay(400);
+          await shot('animations-theft-pull-out');
+          await page.evaluate(() => { window.__scene.pause(false); window.__scene.setCamera('wide'); });
+          await page.waitForFunction(() => window.__scene.state().notes.includes('thief seated'), { timeout: 60000, polling: 100 });
+          await delay(2500);
+          await shot('animations-theft-drive-off');
+          for (const id of ['exit', 'enter', 'theft-passenger']) {
+            await page.evaluate(i => window.__scene.select(i), id);
+            await delay(id === 'exit' ? 4500 : 5500);
+            await shot(`animations-scene-${id}`);
+          }
+          await overflow();
+          // single clips tab
+          await page.click('#tab-clips');
+          await page.waitForSelector('#picker button', { timeout: 60000 });
+          await delay(1200);
+          await shot('animations-clips');
+        } else if (name === 'radio') {
+          await open('radio');
+          await shot('radio-off');
+          // tune a placeholder station (short clips: DJ break and ad in the rotation) and a real one
+          await page.click('.dial-mark[title*="Chrome Hours"]');
+          await page.waitForFunction(() => window.__radio && window.__radio.stats().slots.some(s => !s.paused && s.time > 0.5), { timeout: 60000, polling: 100 });
+          await delay(1200);
+          const stats = await page.evaluate(() => { const s = window.__radio.stats(); return { station: s.station, item: s.item, level: s.level, slots: s.slots }; });
+          console.log(`radio [${vpName}]`, JSON.stringify(stats));
+          if (!(stats.level > 0.5)) note('radio', `fader level ${stats.level}`);
+          await shot('radio-playing');
+          await page.click('.dial-mark[title*="Pulse"]');
+          await page.waitForFunction(() => window.__radio.stats().station?.toLowerCase().includes('pulse'), { timeout: 20000, polling: 100 });
+          await delay(1500);
+          await shot('radio-placeholder');
+          await overflow();
+        } else if (name === 'animals') {
+          await open('animals');
+          await page.waitForFunction(() => window.__animals, { timeout: 60000, polling: 100 });
+          await delay(1500);
+          await shot('animals-idle');
+          await page.click('#a-run');
+          await page.waitForFunction(() => window.__animals.sim.agent.state === 'flee', { timeout: 30000, polling: 50 }).catch(() => note('animals', 'the cat did not flee from a runner'));
+          await delay(700);
+          await shot('animals-flee');
+          await page.select('#species', 'dog');
+          await delay(2500);
+          await page.click('#a-kneel');
+          await delay(5000);
+          await shot('animals-dog');
+          await overflow();
+        } else {
+          await open(name);
+          await delay(name === 'weapons' || name === 'vehicles' || name === 'city' ? 2500 : 600);
+          await shot(name);
+          await overflow();
+        }
+      } catch (error) { note('script', `${name}: ${error.message}`); try { await shot(`${name}-FAILED`); } catch { /* page gone */ } }
+    }
+    await page.close();
+  }
+} finally {
+  await browser.close();
+  server?.close();
+}
+writeFileSync(join(out, 'report.json'), JSON.stringify({ base, shots: report, problems }, null, 1));
+console.log(`${report.length} screenshots in ${out}; ${problems.length} problem(s)`);
+process.exit(problems.length ? 1 : 0);

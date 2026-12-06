@@ -1,0 +1,14 @@
+# OpenCity-docs
+
+The public showcase and documentation site for [OpenCity](https://github.com/kblood/OpenCity): live viewers (animations and scripted scenes, animals, weapons, vehicles, radio, city design), the design documents, and credits. Live at <https://www.dionysus.dk/webxr/OpenCity/docs/>.
+
+The site is built from a **pinned OpenCity commit** (`opencity.lock.json`), the way OpenCity pins GameSystems. Pages import the game's own modules and read its data; the design documents are OpenCity's `docs/**` rendered from the pinned copy. MIT licence.
+
+```
+npm ci
+npm run fetch-opencity     # pinned OpenCity commit + its vendored kits into ./opencity
+npm run dev                # or: npm run build  (-> dist/)
+npm run bump-opencity      # move the pin to OpenCity master, then commit opencity.lock.json
+```
+
+`OPENCITY_DIR=<path>` uses an existing synced OpenCity checkout instead. `deploy/` has the updater and systemd units for the hosting machine (see `content/site.md`).

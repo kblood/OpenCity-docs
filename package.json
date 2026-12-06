@@ -1,0 +1,23 @@
+{
+  "name": "opencity-docs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Showcase and documentation site for OpenCity, built from a pinned OpenCity commit.",
+  "scripts": {
+    "fetch-opencity": "node tools/fetch-opencity.mjs",
+    "bump-opencity": "node tools/bump-opencity.mjs",
+    "prepare-data": "node tools/prepare.mjs",
+    "dev": "node tools/prepare.mjs && vite",
+    "build": "node tools/prepare.mjs && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "marked": "15.0.12",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "vite": "8.3.3"
+  }
+}

@@ -1,0 +1,24 @@
+# About this site
+
+This is the OpenCity showcase and documentation site. It lives in its own repository, [OpenCity-docs](https://github.com/kblood/OpenCity-docs), and shows the game as it is at one **pinned OpenCity commit** (named in the footer of every page and in `opencity.lock.json`).
+
+Everything the pages show comes from that commit: the viewers import the game's own modules (the car-action code, the radio, the fauna simulation, the city generator), the data tables are read from the game's data files, and the design documents under "Docs" are the markdown in OpenCity's `docs/` folder. The architecture overviews and this page are written in the docs repository.
+
+## Building
+
+```
+npm ci
+npm run fetch-opencity     # fetch the pinned OpenCity commit and its vendored kits into ./opencity
+npm run build              # writes ./dist
+npm run dev                # local development server
+```
+
+`OPENCITY_DIR=<path>` points the build at an existing, synced OpenCity checkout instead of fetching one. `npm run bump-opencity` moves the pin to the current OpenCity master.
+
+The site is built with relative URLs only, so it can be served from any sub-path (the public copy is under `/webxr/OpenCity/docs/`).
+
+## Updating
+
+A small script on the hosting machine pulls this repository on a timer, and rebuilds when either the docs commit or the pinned OpenCity commit changed. See `deploy/` in the repository. An optional, off-by-default daily bump follows OpenCity master without changing the pin in git.
+
+Milestone-specific documentation (`docs/m/<ver>/`, built from a milestone tag) is left for later.

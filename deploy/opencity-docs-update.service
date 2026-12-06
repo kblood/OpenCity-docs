@@ -1,0 +1,9 @@
+[Unit]
+Description=Rebuild and deploy the OpenCity docs site when it changed
+
+[Service]
+Type=oneshot
+ExecStart=%h/opencity-docs/repo/deploy/update.sh
+Nice=19
+# Opt in to following OpenCity master daily (the pin in git is not changed): remove the leading # to enable.
+#Environment=OPENCITY_DOCS_AUTOBUMP=1

@@ -1,0 +1,39 @@
+import { chrome, $, h, getJSON, fail, ready, PLAY, REPO } from '../common.js';
+
+chrome('home');
+const app = $('#app');
+const cards = [
+  ['animations.html', 'Animations', 'Play the avatar\'s procedural clips and the cats\' and dogs\' baked clips on live 3D models.'],
+  ['weapons.html', 'Weapons', '25 original weapon models with stats, attachment slots and a fire button that plays the real gunshot layers.'],
+  ['vehicles.html', 'Vehicles', 'Five drivable cars and trucks with specs, paint choices and opening doors, hood and tailgate.'],
+  ['radio.html', 'Radio', 'A working car radio: tune the dial, hear the real programme, crossfades and breaks, with the licence of every track.'],
+  ['city.html', 'City design', 'A top-down map from the game\'s own generator, plus the real-scale plan compared with today.'],
+  ['docs.html', 'Documentation', 'Searchable design notes, research reports, milestone lists and architecture overviews.'],
+  ['systems.html', 'Systems and kits', 'The GameSystems kits OpenCity is built on, and the Creature Kit labs.'],
+  ['credits.html', 'Credits and licences', 'Every asset group with author, source and licence. Commercial-safe only.'],
+];
+try {
+  const ms = await getJSON('milestones.json');
+  const done = m => m.items.filter(i => i.done).length;
+  app.replaceChildren(
+    h('section', { class: 'hero' }, h('h1', {}, 'An open city, built ', h('span', {}, 'in the browser')),
+      h('p', { class: 'lede' }, 'OpenCity is an original open-world action game in development: a seeded city with on-foot combat, ambient pedestrians, traffic, police, radio, shops, water and weather, running on three.js and a library of reusable kits. Nothing in it is copied from an existing game. This site shows what exists, live, and documents how it is designed.'),
+      h('p', {}, h('a', { class: 'btn primary', href: `${PLAY}m/0.2/` }, 'Play the 0.2 build'), ' ', h('a', { class: 'btn', href: 'docs.html#/architecture/overview' }, 'Read the architecture'), ' ', h('a', { class: 'btn', href: REPO }, 'Source on GitHub'))),
+    h('h2', {}, 'Explore'),
+    h('div', { class: 'grid' }, cards.map(([href, title, text]) => h('a', { class: 'card', href }, h('h3', {}, title), h('p', {}, text)))),
+    h('h2', {}, 'Milestones and playable builds'),
+    h('p', { class: 'muted' }, `Features ship in numbered milestones; fixes land on the oldest milestone that has the bug and flow forward. Master currently integrates milestone ${ms.master}. The lists below are the repository's docs/milestones files, ticked where a lane has landed.`),
+    h('div', { class: 'grid' }, ms.milestones.map(m => h('div', { class: 'card' },
+      h('h3', {}, `Milestone ${m.version}`), h('p', { class: 'muted small' }, m.title.replace(/^\d+\.\d+\s*[—-]\s*/, '')),
+      h('div', { class: 'bar', style: 'grid-template-columns:1fr 60px;margin:8px 0' }, h('i', {}, h('b', { style: `width:${m.items.length ? (done(m) / m.items.length) * 100 : 0}%` })), h('span', {}, `${done(m)}/${m.items.length}`)),
+      h('div', { class: 'timeline' }, m.items.slice(0, 8).map(i => h('div', { class: `check${i.done ? ' done' : ''}` }, h('span', { class: 'box' }, i.done ? '✓' : ''), h('span', {}, i.text)))),
+      m.items.length > 8 ? h('p', { class: 'muted small' }, `...and ${m.items.length - 8} more`) : null,
+      h('p', { style: 'margin-top:10px' }, h('a', { class: 'btn', href: `${PLAY}m/${m.version}/` }, `Play ${m.version}`), ' ', h('a', { class: 'btn', href: `docs.html#/milestones/${m.version}` }, 'Full list'))))),
+    h('p', { class: 'muted small' }, 'Build links point to the public preview server; a milestone that has not been published there yet will not open.'),
+    h('h2', {}, 'What is under the hood'),
+    h('div', { class: 'cols' },
+      h('div', { class: 'panel' }, h('h3', {}, 'Four quality tiers'), h('p', {}, 'MINIMAL, LOW, MEDIUM and HIGH switch at runtime: draw distance, shadows, facade detail and pixel ratio. Systems cost close to nothing when idle.'), h('a', { href: 'docs.html#/architecture/quality-tiers' }, 'Quality tiers')),
+      h('div', { class: 'panel' }, h('h3', {}, 'Reusable kits'), h('p', {}, '41 GameSystems kits (vehicles, weapons, avatar, water, weather, transit...) are vendored and pinned by hash; the game is the glue.'), h('a', { href: 'systems.html' }, 'Systems and kits')),
+      h('div', { class: 'panel' }, h('h3', {}, 'A GPU test farm'), h('p', {}, 'Every visual change is verified on real GPUs, spread over the machines on the LAN, by driving the game with real input.'), h('a', { href: 'docs.html#/architecture/gpu-farm' }, 'GPU farm'))));
+  ready();
+} catch (error) { fail(error, app); }
