@@ -224,7 +224,7 @@ const round = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
     else old.speed = Math.max(old.speed, e.speedLimit);
   }
   const roads = [...merged.values()].map(r => r.horizontal ? [round(r.lo, 1), r.axis, round(r.hi, 1), r.axis, r.speed] : [r.axis, round(r.lo, 1), r.axis, round(r.hi, 1), r.speed]);
-  const shape = s => s.type === 'rect' ? { rect: [...s.min, ...s.max] } : { polygon: s.points };
+  const shape = s => s.type === 'rect' ? { rect: [...s.min, ...s.max] } : s.type === 'ellipse' ? { ellipse: { center: s.center, radius: s.radius } } : { polygon: s.points };
   const water = city.water.bodies.map(b => ({ id: b.id, kind: b.kind, style: b.style, ...shape(b.shape) }));
   const highway = city.highway.stations.map(s => [round(s.x, 1), round(s.z, 1), round(s.y, 1)]);
   const real = scale.REAL_SCALE, legacy = scale.LEGACY_SCALE;

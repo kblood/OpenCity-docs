@@ -56,7 +56,13 @@ function drawMap(canvas, city, layers, view, hover) {
   ctx.fillStyle = '#245a86';
   for (const body of city.water) {
     ctx.beginPath();
-    if (body.rect) { const [x0, z0, x1, z1] = body.rect; ctx.rect(X(x0), Y(z0), (x1 - x0) * s, (z1 - z0) * s); } else body.polygon.forEach(([x, z], i) => i ? ctx.lineTo(X(x), Y(z)) : ctx.moveTo(X(x), Y(z)));
+    const sh = body.ellipse ?? body.shape ?? body;
+    const pts = sh.points ?? sh.polygon;
+    if (Array.isArray(body.rect)) { const [x0, z0, x1, z1] = body.rect; ctx.rect(X(x0), Y(z0), (x1 - x0) * s, (z1 - z0) * s); }
+    else if (Array.isArray(pts)) pts.forEach(([x, z], i) => i ? ctx.lineTo(X(x), Y(z)) : ctx.moveTo(X(x), Y(z)));
+    else if (sh.center && sh.radius) { const [rx, rz] = Array.isArray(sh.radius) ? sh.radius : [sh.radius, sh.radius]; ctx.ellipse(X(sh.center[0]), Y(sh.center[1]), rx * s, rz * s, 0, 0, Math.PI * 2); }
+    else if (sh.min && sh.max) ctx.rect(X(sh.min[0]), Y(sh.min[1]), (sh.max[0] - sh.min[0]) * s, (sh.max[1] - sh.min[1]) * s);
+    else if (sh.x0 !== undefined) ctx.rect(X(sh.x0), Y(sh.z0), (sh.x1 - sh.x0) * s, (sh.z1 - sh.z0) * s);
     ctx.fill();
   }
   if (layers.buildings) {
