@@ -17,7 +17,7 @@ import { CLASSES, CLASS_ALIASES, RELOADS, classOf } from '@repo/src/vendor/exten
 import { stepProjectile, throwVelocity } from '@repo/src/game/combat/throwables.js';
 
 const camerasFor = d => ({
-  side: { label: 'Side', pos: [d > 3 ? 3.4 + d * 0.5 : 3.2, 1.6, d * 0.5 + 0.4], target: [0, 1.2, d * 0.5] },
+  side: { label: 'Side', pos: [d > 8 ? 4 + d * 1.15 : d > 3 ? 3.4 + d * 0.5 : 3.2, d > 8 ? 2.6 : 1.6, d * 0.5 + 0.4], target: [0, 1.2, d * 0.5] },
   shoulder: { label: 'Over the shoulder', pos: [-0.75, 1.75, -1.7], target: [0, 1.35, Math.max(d, 3)] },
   front: { label: 'Front', pos: [1.5, 1.6, d > 3 ? d * 0.5 + 2.2 : 3.4], target: [0, 1.2, d > 3 ? 0.4 : 0.3] },
   close: { label: 'Close', pos: [1.5, 1.4, 1.5], target: [0, 1.25, 0.45] },
@@ -326,7 +326,7 @@ export async function mountWeaponDemo(host, w, { playSound } = {}) {
     camera.position.set(...c.pos); controls.target.set(...c.target); controls.update(); viewer.invalidate();
     camButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cam === name)));
   }
-  setCamera(melee ? 'front' : 'side');
+  setCamera('side');
 
   reset();
   viewer.onFrame = rawDt => {
