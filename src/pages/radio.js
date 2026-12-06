@@ -74,7 +74,10 @@ function buildPlayer(data) {
     ['HIGH', 'MEDIUM', 'LOW', 'MINIMAL'].map(t => h('option', { value: t, selected: t === 'MEDIUM' }, t)));
   const skip = h('button', { title: 'Jump the programme clock to just before the end of what is on air, to hear the crossfade or the next break', onclick: skipAhead }, 'Skip to the next item');
 
-  function tuneTo(i) { if (!power) on().then(() => radio.tune(i)); else radio.tune(i); }
+  function tuneTo(i) {
+    const go = () => { const r = radio; if (!r) return; if (r.stats().station) r.tune(i); else setTimeout(go, 120); };
+    if (!power) on().then(go); else go();
+  }
   function step(d) { if (!power) on(); else radio.step(d); }
   async function on() {
     if (power) return;

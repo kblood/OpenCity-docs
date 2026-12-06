@@ -113,13 +113,13 @@ async function startSandbox(data) {
   const border = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(20, 0.02, 20)), new THREE.LineBasicMaterial({ color: '#e8f5c8' }));
   border.position.y = 0.02; scene.add(border);
   const person = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 1.0, 4, 10), new THREE.MeshStandardMaterial({ color: '#2f8fd0', roughness: 0.6 }));
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 1.0, 4, 10), new THREE.MeshStandardMaterial({ color: '#2f8fd0', roughness: 0.6, transparent: true, opacity: 0.45, depthWrite: false }));
   body.position.y = 0.8; const nose = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.3, 8), new THREE.MeshStandardMaterial({ color: '#ffd25a' }));
   nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.35, 0.3); person.add(body, nose); scene.add(person);
   const carMesh = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.3, 4.4), new THREE.MeshStandardMaterial({ color: '#b8453d', roughness: 0.5 }));
   carMesh.position.y = 0.7; carMesh.visible = false; scene.add(carMesh);
   controls.maxPolarAngle = Math.PI * 0.47;
-  camera.position.set(0, 8.5, 15); controls.target.set(0, 0.4, 0); controls.update();
+  camera.position.set(3.0, 1.5, -2.6); controls.target.set(0, 0.35, -3); controls.update();
 
   const models = createAnimalModels({ baseURL: url('models/animals/'), prepare: async () => {} });
   const manifest = await models.loadManifest();
@@ -221,7 +221,7 @@ async function startSandbox(data) {
     person.position.set(px.x, 0, px.z);
     person.rotation.y = Math.atan2(a.x - px.x, a.z - px.z);
     person.scale.y = sim.crouch ? 0.6 : 1;
-    controls.target.lerp(new THREE.Vector3((a.x + px.x) / 2, 0.4, (a.z + px.z) / 2), 0.04);
+    { const before = controls.target.clone(); controls.target.lerp(new THREE.Vector3(a.x * 0.8 + px.x * 0.2, 0.4, a.z * 0.8 + px.z * 0.2), 0.08); camera.position.add(controls.target.clone().sub(before)); }
     $('#vp-time').textContent = `${sim.t.toFixed(1)} s`;
     readout();
   };

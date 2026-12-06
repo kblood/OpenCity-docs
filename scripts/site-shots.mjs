@@ -72,24 +72,25 @@ try {
       if (only.length && !only.includes(name)) continue;
       try {
         if (name === 'animations') {
+          const sv = () => page.evaluate(() => document.querySelector('#scene-vp').scrollIntoView({ block: 'center' }));
           await open('animations', '#scene:theft-driver');
           await page.waitForFunction(() => window.__scene, { timeout: 90000, polling: 100 });
           await delay(1500);
-          await shot('animations-theft-approach');
+          await sv(); await shot('animations-theft-approach');
           // mid pull-out: wait for the paired 'jack' clip, let it play a moment, freeze, then look from the door
           await page.waitForFunction(() => window.__scene.state().phase === 'pull', { timeout: 60000, polling: 50 });
           await delay(vpName === 'phone' ? 700 : 900);
           await page.evaluate(() => { window.__scene.pause(true); window.__scene.setCamera('door'); });
           await delay(400);
-          await shot('animations-theft-pull-out');
+          await sv(); await shot('animations-theft-pull-out');
           await page.evaluate(() => { window.__scene.pause(false); window.__scene.setCamera('wide'); });
           await page.waitForFunction(() => window.__scene.state().notes.includes('thief seated'), { timeout: 60000, polling: 100 });
           await delay(2500);
-          await shot('animations-theft-drive-off');
+          await sv(); await shot('animations-theft-drive-off');
           for (const id of ['exit', 'enter', 'theft-passenger']) {
             await page.evaluate(i => window.__scene.select(i), id);
             await delay(id === 'exit' ? 4500 : 5500);
-            await shot(`animations-scene-${id}`);
+            await sv(); await shot(`animations-scene-${id}`);
           }
           await overflow();
           // single clips tab
@@ -145,18 +146,19 @@ try {
           await overflow();
         } else if (name === 'animals') {
           await open('animals');
-          await page.waitForFunction(() => window.__animals, { timeout: 60000, polling: 100 });
+          const sva = () => page.evaluate(() => document.querySelector('.viewport').scrollIntoView({ block: 'center' }));
+          await page.waitForFunction(() => window.__animals && document.querySelector('#species'), { timeout: 60000, polling: 100 });
           await delay(1500);
-          await shot('animals-idle');
+          await sva(); await shot('animals-idle');
           await page.click('#a-run');
           await page.waitForFunction(() => window.__animals.sim.agent.state === 'flee', { timeout: 30000, polling: 50 }).catch(() => note('animals', 'the cat did not flee from a runner'));
           await delay(700);
-          await shot('animals-flee');
+          await sva(); await shot('animals-flee');
           await page.select('#species', 'dog');
           await delay(2500);
           await page.click('#a-kneel');
           await delay(5000);
-          await shot('animals-dog');
+          await sva(); await shot('animals-dog');
           await overflow();
         } else {
           await open(name);
