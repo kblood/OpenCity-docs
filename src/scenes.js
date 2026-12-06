@@ -11,6 +11,7 @@ import anchorDoc from '@repo/src/vendor/vehicles/aster_sedan.anchors.json';
 import { createViewer, loadGLB } from './viewer.js';
 import { $, h, url } from './common.js';
 
+const VICTIM_NUDGE = 0.3; // metres, along the car's travel axis
 const MODEL = 'aster_sedan';
 const CAR_START = [-1.8, 0, 0];
 const P = [0, 0, 0], Q = [0, 0, 0, 1];
@@ -219,13 +220,25 @@ export async function mountScenes(host, { onReady } = {}) {
     const run = { def, st, seat, door };
 
     if (def.theft) {
-      const scene2 = createNpcCarjack({ pool, modelId: MODEL, seatId: def.seat, carState: state, from, thiefLook: 1, driverLook: 0,
+      // The game's pair clips drag the victim through the thief's shoulder. The scene hands out its two puppets from the pool, so
+      // record them and, while the pull plays, slide the victim a little toward the car's front along the kerb (a bump that
+      // is back to zero when the pull ends), so the two bodies stay apart. The clips themselves are untouched.
+      const taken = [];
+      const spyPool = { get ready() { return pool.ready; }, take: look => { const p = pool.take(look); if (p) taken.push(p); return p; } };
+      const scene2 = createNpcCarjack({ pool: spyPool, modelId: MODEL, seatId: def.seat, carState: state, from, thiefLook: 1, driverLook: 0,
         setDoor, doorFraction,
         onVictimLanded: (at, yaw) => { st.notes.push('victim up'); spawnPerson({ at, yaw, look: 0, behaviour: 'flee', label: 'victim' }); },
         onSeated: () => { st.notes.push('thief seated'); startDrive(seat, def.seat); st.driving = Boolean(def.drive); st.driveT = 0; st.phase = 'seated'; } });
       if (!scene2) throw new Error('The carjack scene could not start (no free puppets)');
       run.update = dt => {
-        if (scene2 && !scene2.finished) { scene2.update(dt); st.phase = scene2.phase; }
+        if (scene2 && !scene2.finished) {
+          scene2.update(dt); st.phase = scene2.phase;
+          if (scene2.phase === 'pull') {
+            st.pullT = (st.pullT ?? 0) + dt;
+            const victim = taken[1];
+            if (victim?.busy) victim.character.root.position.z += VICTIM_NUDGE * Math.sin(Math.PI * Math.min(1, st.pullT / 4));
+          }
+        }
         if (st.driving) { st.driveT += dt; driveCar(dt, st.driveT); st.phase = 'drive-off'; }
       };
       run.cancel = () => scene2.cancel();

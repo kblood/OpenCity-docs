@@ -151,12 +151,22 @@ async function main() {
   let tab = 'loco', paused = false, time = 0;
   let tr = { mode: 'inertial', blend: 0.4, sync: false, started: -9, dur: 0.4, from: '', to: '' };
   const ik = { reach: 0, x: 0.35, y: 1.25, z: 0.45, left: 0, right: 0 };
-  const speedRef = { v: 0 };
+  // The speed lives in one place; the slider and its readout follow whoever sets it (the slider, a tab change or code), and the other way round.
+  let speedUI = null, speedValue = 0;
+  const speedRef = { get v() { return speedValue; }, set v(x) {
+    speedValue = x;
+    if (speedUI) { speedUI.input.value = String(x); speedUI.out.textContent = `${Number(x).toFixed(2)} m/s`; }
+  } };
 
   function slider(label, id, min, max, step, value, on, fmtFn = v => fmt(v)) {
     const out = h('span', { class: 'val' }, fmtFn(value));
     const input = h('input', { id, type: 'range', min, max, step, value, 'aria-label': label, oninput: () => { out.textContent = fmtFn(Number(input.value)); on(Number(input.value)); } });
     return h('label', { class: 'sl' }, h('span', {}, label), input, out);
+  }
+  function speedSlider(id, start) {
+    const el = slider('Speed (m/s)', id, 0, 9, 0.05, start, v => { speedValue = v; }, v => `${v.toFixed(2)} m/s`);
+    speedUI = { input: el.querySelector('input'), out: el.querySelector('.val') };
+    return el;
   }
   const button = (id, text, on) => h('button', { id, onclick: on }, text);
 
@@ -168,12 +178,12 @@ async function main() {
     animator.setLayerWeight('upper', 0, 0); animator.setIK('leftHand', null, 0); animator.setIK('rightFoot', null, 0); animator.setGround(0, 0, 0);
     const c = controls; c.replaceChildren();
     if (id === 'loco') {
-      c.append(slider('Speed (m/s)', 'speed', 0, 9, 0.05, 0, v => { speedRef.v = v; }, v => `${v.toFixed(2)} m/s`),
+      c.append(speedSlider('speed', 0),
         h('p', { class: 'small muted' }, 'A 1D blend space on the "speed" parameter: idle at 0, walk, run and a fast run (the run clip at speedScale 2). Two neighbouring clips blend by weight; playback rate follows the speed so the feet match the ground. The bars are the weights the blend space reports.'));
       note.textContent = 'Source: anim-graph nodes.js blend1D; clips from avatar/clips.js.';
     } else if (id === 'layer') {
       speedRef.v = 3.2;
-      c.append(slider('Speed (m/s)', 'speed2', 0, 9, 0.05, 3.2, v => { speedRef.v = v; }, v => `${v.toFixed(2)} m/s`),
+      c.append(speedSlider('speed2', 3.2),
         h('label', { class: 'sl' }, h('span', {}, 'Upper-body layer'), h('input', { id: 'layer-on', type: 'checkbox', onchange: e => animator.setLayerWeight('upper', e.target.checked ? 1 : 0, 0.25) }), h('span', { class: 'val' }, 'on / off')),
         h('label', { class: 'sl' }, h('span', {}, 'Mask'), h('select', { id: 'mask', onchange: e => { animator.layer('upper').mask = AG.MASKS[e.target.value]; } },
           ['upperBody', 'full', 'arms', 'head', 'legs'].map(m => h('option', { value: m }, m)))),
@@ -181,7 +191,7 @@ async function main() {
       note.textContent = 'Source: anim-graph masks.js MASKS, graph.js overrides.';
     } else if (id === 'add') {
       speedRef.v = 0;
-      c.append(slider('Speed (m/s)', 'speed3', 0, 9, 0.05, 0, v => { speedRef.v = v; }, v => `${v.toFixed(2)} m/s`),
+      c.append(speedSlider('speed3', 0),
         h('div', { class: 'toolbar' },
           button('add-recoil', 'Recoil', () => animator.additives.recoil(1.4)),
           button('add-flinch-l', 'Flinch from left', () => animator.additives.flinch(1, 0, 1.4)),

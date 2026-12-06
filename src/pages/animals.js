@@ -1,5 +1,6 @@
 import { chrome, $, h, getJSON, url, fmt, ready, fail } from '../common.js';
 import { createViewer } from '../viewer.js';
+import { fitDistance } from '../camera-fit.js';
 // The game's own animal code: the GameSystems fauna simulation (states, fear, trust), the clip chooser and the creature-kit loader.
 import { createFaunaSystem } from '@repo/src/vendor/extensions/fauna/index.js';
 import { clipFor, footNoise, vocalCaption } from '@repo/src/game/animals/logic.js';
@@ -113,13 +114,17 @@ async function startSandbox(data) {
   const border = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(20, 0.02, 20)), new THREE.LineBasicMaterial({ color: '#e8f5c8' }));
   border.position.y = 0.02; scene.add(border);
   const person = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 1.0, 4, 10), new THREE.MeshStandardMaterial({ color: '#2f8fd0', roughness: 0.6, transparent: true, opacity: 0.45, depthWrite: false }));
-  body.position.y = 0.8; const nose = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.3, 8), new THREE.MeshStandardMaterial({ color: '#ffd25a' }));
-  nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.35, 0.3); person.add(body, nose); scene.add(person);
+  const skin = new THREE.MeshStandardMaterial({ color: '#e0b48a', roughness: 0.7 });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.8, 4, 10), new THREE.MeshStandardMaterial({ color: '#2f8fd0', roughness: 0.6 }));
+  body.position.y = 0.85;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), skin); head.position.y = 1.6;
+  const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.5, 10), new THREE.MeshStandardMaterial({ color: '#2a3a52', roughness: 0.8 })); legs.position.y = 0.25;
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 8), new THREE.MeshStandardMaterial({ color: '#ffd25a' }));
+  nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.6, 0.2); person.add(body, head, legs, nose); scene.add(person);
   const carMesh = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.3, 4.4), new THREE.MeshStandardMaterial({ color: '#b8453d', roughness: 0.5 }));
   carMesh.position.y = 0.7; carMesh.visible = false; scene.add(carMesh);
   controls.maxPolarAngle = Math.PI * 0.47;
-  camera.position.set(3.0, 1.5, -2.6); controls.target.set(0, 0.35, -3); controls.update();
+  camera.position.set(5.5, 2.2, 1.5); controls.target.set(0, 0.6, 1); controls.update();
 
   const models = createAnimalModels({ baseURL: url('models/animals/'), prepare: async () => {} });
   const manifest = await models.loadManifest();
@@ -136,7 +141,7 @@ async function startSandbox(data) {
   };
 
   const sim = { t: 0, system: null, agent: null, view: null, entry: null, mode: 'still', crouch: false, car: null, rate: 1, token: 0 };
-  const px = { x: 0, z: 9, vx: 0, vz: 0 };
+  const px = { x: 0, z: 5, vx: 0, vz: 0 };
   const speciesSel = $('#species'), indivSel = $('#indiv');
 
   function fillIndividuals() {
@@ -160,7 +165,7 @@ async function startSandbox(data) {
     view.lods.forEach((m, i) => { m.visible = i === 0; });
     scene.add(view.root);
     Object.assign(sim, { system, agent, view, entry, clip: null });
-    Object.assign(px, { x: 0, z: 9, vx: 0, vz: 0 });
+    Object.assign(px, { x: 0, z: 5, vx: 0, vz: 0 });
     sim.mode = 'still'; sim.crouch = false; sim.car = null; carMesh.visible = false;
     setClip(clipFor(agent), 0);
     $('#vp-title').textContent = `${entry.label}`;
@@ -199,7 +204,7 @@ async function startSandbox(data) {
       let v = 0;
       if (sim.mode === 'walk') v = 1.4; else if (sim.mode === 'run') v = 5.2; else if (sim.mode === 'back') v = -1.6;
       if (sim.crouch) v = 0;
-      if ((v > 0 && d < 1.0) || (px.z > 11 && v < 0)) v = 0;
+      if ((v > 0 && d < 1.0) || (px.z > 8 && v < 0)) v = 0;
       px.vx = dx / d * v; px.vz = dz / d * v;
       px.x += px.vx * step; px.z += px.vz * step;
       sim.system.setPlayer({ position: [px.x, 0, px.z], velocity: [px.vx, 0, px.vz], crouched: sim.crouch, noise: footNoise(Math.abs(v)), food: true });
@@ -221,7 +226,15 @@ async function startSandbox(data) {
     person.position.set(px.x, 0, px.z);
     person.rotation.y = Math.atan2(a.x - px.x, a.z - px.z);
     person.scale.y = sim.crouch ? 0.6 : 1;
-    { const before = controls.target.clone(); controls.target.lerp(new THREE.Vector3(a.x * 0.8 + px.x * 0.2, 0.4, a.z * 0.8 + px.z * 0.2), 0.08); camera.position.add(controls.target.clone().sub(before)); }
+    { // fit the animal, the person and some run-off room into the view; the viewer's own orbit direction is kept
+      const cx = (a.x + px.x) / 2, cz = (a.z + px.z) / 2, span = Math.hypot(a.x - px.x, a.z - px.z);
+      const want = new THREE.Vector3(cx, 0.6, cz), before = controls.target.clone();
+      controls.target.lerp(want, 0.08);
+      const dir = camera.position.clone().sub(before).normalize();
+      const dist = Math.min(24, fitDistance(Math.max(span / 2 + 1.6, 2.4), 1.5, camera.fov, camera.aspect || 1.6));
+      const cur = camera.position.distanceTo(before);
+      camera.position.copy(controls.target).addScaledVector(dir, cur + (dist - cur) * 0.08);
+    }
     $('#vp-time').textContent = `${sim.t.toFixed(1)} s`;
     readout();
   };

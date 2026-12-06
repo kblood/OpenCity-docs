@@ -6,6 +6,7 @@
 // Muzzle flash, tracer, impact sparks, the target dummy's flinch and the blast are drawn by this site: the game's world
 // (damage resolution, vehicles, physics) is not loaded here. Lazy: this module is imported on first use and disposed on switch.
 import { h, $, url, fmt } from './common.js';
+import { fitDistance } from './camera-fit.js';
 import { createViewer, loadGLB, disposeObject } from './viewer.js';
 import * as AG from '@repo/src/vendor/extensions/anim-graph/index.js';
 import { prepareRig } from '@repo/src/vendor/extensions/avatar/rigdata.js';
@@ -16,11 +17,6 @@ import { createWeaponPose, weaponDescriptor } from '@repo/src/vendor/extensions/
 import { CLASSES, CLASS_ALIASES, RELOADS, classOf } from '@repo/src/vendor/extensions/weapon-pose/classes.js';
 import { stepProjectile, throwVelocity } from '@repo/src/game/combat/throwables.js';
 
-/** Distance at which a box of the given half-width and half-height fits the view: vertical FOV and aspect decide which one binds. */
-export function fitDistance(halfW, halfH, fovDeg, aspect, margin = 1.18) {
-  const t = Math.tan((fovDeg * Math.PI / 180) / 2);
-  return Math.max(halfH / t, halfW / (t * Math.max(aspect, 0.2))) * margin;
-}
 
 /** The side and top cameras fit the whole action (thrower, target and blast) to the viewport, pulling back on portrait screens. */
 const camerasFor = (d, extra = 0, fov = 36, aspect = 1.6) => {
