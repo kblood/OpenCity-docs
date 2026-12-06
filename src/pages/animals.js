@@ -29,7 +29,7 @@ try {
     h('h1', {}, 'Animals'),
     h('p', { class: 'lede' }, `The city's animals are the game's own fauna code: the GameSystems fauna simulation decides what each animal does, and the game picks the baked creature-kit clip that shows it. ${data.species.length} species are defined; cats and dogs have 3D models, pigeons and gulls are drawn as instanced birds, and the rest exist as data only.`),
     h('h2', {}, 'Try the behaviours'),
-    h('p', { class: 'muted' }, 'A cat or dog on a small lawn, with a person (the game's CharacterCreator avatar, on the game's walk, run and back-pedal clips) you can send toward it. The animal is simulated by the same createFaunaSystem the game runs; what you see is its state, its body-language cue and the clip the game would play.'),
+    h('p', { class: 'muted' }, 'A cat or dog on a small lawn, with a person (the CharacterCreator avatar of the game, on its walk, run and back-pedal clips) you can send toward it. The animal is simulated by the same createFaunaSystem the game runs; what you see is its state, its body-language cue and the clip the game would play.'),
     h('div', { class: 'toolbar' }, h('label', {}, 'Species ', h('select', { id: 'species' }, modelled.map(s => h('option', { value: s.id }, s.id)))),
       h('label', {}, 'Individual ', h('select', { id: 'indiv' })),
       h('label', {}, 'Time ', h('input', { id: 'tspeed', type: 'range', min: '0.25', max: '3', step: '0.05', value: '1' }), h('span', { id: 'tspeedv' }, '1.00x')),
