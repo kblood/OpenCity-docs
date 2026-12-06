@@ -29,7 +29,7 @@ export const REPO = 'https://github.com/kblood/OpenCity';
 export const DOCS_REPO = 'https://github.com/kblood/OpenCity-docs';
 export const PLAY = 'https://www.dionysus.dk/webxr/OpenCity/';
 const PAGES = [
-  ['index.html', 'Home', 'home'], ['animations.html', 'Animations', 'animations'], ['animals.html', 'Animals', 'animals'], ['weapons.html', 'Weapons', 'weapons'],
+  ['index.html', 'Home', 'home'], ['animations.html', 'Animations', 'animations'], ['animation-system.html', 'How animation works', 'animation-system'], ['animals.html', 'Animals', 'animals'], ['weapons.html', 'Weapons', 'weapons'],
   ['vehicles.html', 'Vehicles', 'vehicles'], ['radio.html', 'Radio', 'radio'], ['city.html', 'City', 'city'],
   ['docs.html', 'Docs', 'docs'], ['systems.html', 'Systems', 'systems'], ['credits.html', 'Credits', 'credits'],
 ];

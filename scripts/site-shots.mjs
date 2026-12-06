@@ -43,7 +43,7 @@ if (!base) throw new Error('give --base=<url> or --dir=<dist-site>');
 if (!base.endsWith('/')) base += '/';
 
 const VIEWPORTS = [['desktop', { width: 1440, height: 900, deviceScaleFactor: 1 }], ['phone', { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]];
-const PAGES = ['index', 'animations', 'animals', 'weapons', 'vehicles', 'radio', 'city', 'docs', 'systems', 'credits'];
+const PAGES = ['index', 'animations', 'animation-system', 'animals', 'weapons', 'vehicles', 'radio', 'city', 'docs', 'systems', 'credits'];
 const problems = [], report = [];
 
 const browser = await puppeteer.launch({ executablePath: chromePath, headless: true, args: chromeArgs({ extra: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox'] }) });
@@ -97,6 +97,36 @@ try {
           await page.waitForSelector('#picker button', { timeout: 60000 });
           await delay(1200);
           await shot('animations-clips');
+        } else if (name === 'animation-system') {
+          await open('animation-system');
+          await shot('animsys-top');
+          await page.waitForFunction(() => window.__anim, { timeout: 60000, polling: 100 });
+          await page.evaluate(() => document.querySelector('#demos').scrollIntoView());
+          await delay(1000);
+          // locomotion: sit between walk and run so two bars are partly filled
+          await page.evaluate(() => { window.__anim.selectTab('loco'); window.__anim.speedRef.v = 2.6; });
+          await delay(1500);
+          const w = await page.evaluate(() => [...document.querySelectorAll('#a-bars .bar .v')].map(e => Number(e.textContent)));
+          console.log(`blend bars [${vpName}]`, JSON.stringify(w));
+          if (w.filter(v => v > 0.05 && v < 0.95).length < 2) note('anim', `blend bars not mid-blend: ${w}`);
+          await shot('animsys-loco-mid-blend');
+          await page.evaluate(() => window.__anim.selectTab('layer'));
+          await page.evaluate(() => { document.querySelector('#layer-on').click(); });
+          await delay(1500);
+          await shot('animsys-upper-layer');
+          await page.evaluate(() => window.__anim.selectTab('add'));
+          await page.evaluate(() => document.querySelector('#add-recoil').click());
+          await delay(120);
+          await shot('animsys-additive-recoil');
+          await page.evaluate(() => window.__anim.selectTab('trans'));
+          await page.evaluate(() => { const s = document.querySelector('#tr-blend'); s.value = '2'; s.dispatchEvent(new Event('input')); document.querySelector('#go-jog').click(); });
+          await delay(900);
+          await shot('animsys-transition-mid');
+          await page.evaluate(() => window.__anim.selectTab('ik'));
+          await page.evaluate(() => { document.querySelector('#ik-reach').click(); const s = document.querySelector('#gr-l'); s.value = '0.15'; s.dispatchEvent(new Event('input')); });
+          await delay(1000);
+          await shot('animsys-ik');
+          await overflow();
         } else if (name === 'radio') {
           await open('radio');
           await shot('radio-off');
