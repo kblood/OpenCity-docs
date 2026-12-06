@@ -5,7 +5,7 @@ const app = $('#app');
 const cards = [
   ['animations.html', 'Animations', 'Play the avatar\'s procedural clips and the cats\' and dogs\' baked clips on live 3D models.'],
   ['animation-system.html', 'How animation works', 'The animator behind every character: state machine, masked layers, additives, IK and tiers, with live blend demos.'],
-  ['animals.html', 'Animals', 'Cats and dogs driven by the game's fauna code: flee, wander, trust and the clip each state plays.'],
+  ['animals.html', 'Animals', 'Cats and dogs driven by the fauna code of the game: flee, wander, trust and the clip each state plays.'],
   ['weapons.html', 'Weapons', '25 original weapon models with stats, a usage demo per weapon (draw, aim, fire, reload, swing, throw) and its animation set.'],
   ['vehicles.html', 'Vehicles', 'Five drivable cars and trucks with specs, paint choices and opening doors, hood and tailgate.'],
   ['radio.html', 'Radio', 'A working car radio: tune the dial, hear the real programme, crossfades and breaks, with the licence of every track.'],

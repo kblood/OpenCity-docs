@@ -173,7 +173,7 @@ try {
             await page.reload({ waitUntil: 'load' });
             await page.waitForFunction(i => window.__wdemo && document.body.dataset.demo === i, { timeout: 90000, polling: 100 }, id);
             const focus = () => page.evaluate(() => document.querySelector('#wd-vp').scrollIntoView({ block: 'center' }));
-            const w = fn => page.waitForFunction(fn, { timeout: 60000, polling: 40 });
+            const w = fn => page.waitForFunction(fn, { timeout: 45000, polling: 40 }).catch(async e => { console.log('wait failed', id, JSON.stringify(await page.evaluate(() => ({ s: window.__wdemo.state(), phase: window.__wdemo.phase, d: Object.keys(window.__wdemo.descriptor ?? {}) })))); throw e; });
             await focus();
             const cls = await page.evaluate(() => window.__wdemo.descriptor.cls ?? window.__wdemo.descriptor.class ?? '?');
             if (['kestrel', 'tern'].includes(id)) {

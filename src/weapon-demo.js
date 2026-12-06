@@ -25,9 +25,19 @@ const camerasFor = d => ({
 });
 
 
+/** The pose class for a catalog entry: an explicit animClass, else the catalog class, else (for the coarse melee-blade / melee-blunt
+ *  classes) the kit's own families by size: short blades use the knife set, long blades the sword set, blunt weapons the bat set. */
+export function poseClassOf(w) {
+  const direct = classOf(w.animClass ?? w.class);
+  if (direct) return direct;
+  if (w.class === 'melee-blade') return (w.melee?.length ?? w.dimensions?.length ?? 0.5) < 0.35 ? 'knife' : 'sword';
+  if (w.class === 'melee-blunt') return w.id === 'crowbar' ? 'sword' : 'bat';
+  return 'pistol';
+}
+
 /** Which clips a weapon has, and which of them the pose class shares with every weapon of that class. */
 export function clipsFor(w) {
-  const cls = classOf(w.animClass ?? w.class) ?? 'pistol', C = CLASSES[cls], melee = Boolean(C.melee);
+  const cls = poseClassOf(w), C = CLASSES[cls], melee = Boolean(C.melee);
   const shared = `shared: every ${cls}-class weapon`;
   const rows = [];
   rows.push({ id: 'draw', label: 'Draw', kind: 'shared', note: `${shared}; ${fmt(C.draw)} s from ${C.holster}` });
@@ -111,7 +121,7 @@ export async function mountWeaponDemo(host, w, { playSound } = {}) {
     m.decompose(p, q, s);
     sockets[o.name] = [p.x, p.y, p.z];   // positions only, like the game's VIEW_SOCKETS: the class hand frames fit the grips
   });
-  const entry = { id: w.id, animClass: w.animClass ?? w.class, class: w.class, hands: w.hands, holster: w.holster, dimensions: w.dimensions,
+  const entry = { id: w.id, animClass: poseClassOf(w), class: w.class, hands: w.hands, holster: w.holster, dimensions: w.dimensions,
     reload: w.firearm?.reload, firearm: w.firearm ? { reload: w.firearm.reload } : undefined };
   const descriptor = weaponDescriptor(entry, sockets);
 
