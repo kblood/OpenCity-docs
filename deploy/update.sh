@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Rebuild and deploy the docs site when the docs repo or the pinned OpenCity commit changed.
 # Layout under $BASE (default ~/opencity-docs): repo/ (a clone of OpenCity-docs), state/ (stamp, log, lock).
+# A Node >= 22.12 in $BASE/node/bin is preferred over the system one.
 # Env: DOCS_BASE (default $HOME/opencity-docs), DOCS_DEPLOY (default $HOME/opencity-site/deploy.sh),
 #      OPENCITY_DOCS_AUTOBUMP=1 follows OpenCity master (at most once a day) without touching the pin in git.
 set -u
 BASE="${DOCS_BASE:-$HOME/opencity-docs}"
 DEPLOY="${DOCS_DEPLOY:-$HOME/opencity-site/deploy.sh}"
 REPO_URL="${DOCS_REPO_URL:-https://github.com/kblood/OpenCity-docs.git}"
+[ -x "$BASE/node/bin/node" ] && export PATH="$BASE/node/bin:$PATH"   # a private Node when the system one is too old for Vite
 STATE="$BASE/state"; REPO="$BASE/repo"; LOG="$STATE/update.log"
 mkdir -p "$STATE"
 exec 9>"$STATE/lock"
