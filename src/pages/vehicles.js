@@ -4,13 +4,47 @@ import { createViewer, loadGLB, disposeObject } from '../viewer.js';
 chrome('vehicles');
 const app = $('#app');
 
+const DISTRICT_LABEL = { suburbs: 'Suburbs', docks: 'Docks', industrial: 'Industrial', park: 'Park', highway: 'Highway' };
+const PLANNED = [
+  ['Cars', 'Four platforms: P1 compact, P2 midsize, P3 body-on-frame, P4 truck (the Tolvan box truck is the first P4). New car bodies cut into real parts (doors, bonnet, glass panes, lamps, wheels with brakes).', 'A new car body (A8) and new paint, metal and glass materials (M1-E, in progress for 0.3) come first.'],
+  ['Motorcycles', 'Sport, cruiser and dirt, with lean, rider poses and their own dynamics.', 'Spec only.'],
+  ['Bicycles', 'City, road and BMX, with pedalling poses.', 'Spec only.'],
+  ['Boats', 'A planing runabout and a displacement launch, built on the game\'s water.', 'Spec only.'],
+  ['Helicopters', 'A light utility helicopter with an arcade-to-sim assist. The police helicopter that exists today is a scripted prop with no flight model.', 'Spec only.'],
+  ['Small planes', 'A light single-prop plane; jets later.', 'Spec only.'],
+  ['Bus and rail', 'The city bus is in the game (see Public transport). Trains and a proper rail line are in development.', 'Buses playable; trains not yet.'],
+];
+function roadmap(data) {
+  const label = Object.fromEntries(data.vehicles.map(v => [v.id, v.label]));
+  const mix = data.mix ?? {};
+  const row = (name, list) => { const total = list.reduce((n, [, w]) => n + w, 0); return h('tr', {}, h('th', {}, name), h('td', {}, list.map(([id, w]) => `${label[id] ?? id} ${Math.round(w / total * 100)}%`).join(', '))); };
+  return [
+    h('h2', {}, 'In the game now'),
+    h('p', {}, h('span', { class: 'pill good' }, 'playable'), ` Five cars and trucks you can enter and drive, plus a city bus you can ride. ${data.vehicles.map(v => v.label).join(', ')}. The Halden SUV is also the police car and, in cream paint, the ambulance; the Tolvan box truck is also the fire truck. Every one has opening doors, a bonnet and a boot or tailgate where it has them, damage and a physical driving model (specs further down).`),
+    h('p', {}, h('span', { class: 'pill warn' }, 'being removed'), ' The Aster Sedan, the current default player car and the most common traffic car, is being taken out of the game. The figures on this page describe the game as pinned for this site and will change when that lands.'),
+    mix.traffic ? h('div', { class: 'panel' }, h('h3', {}, 'What the traffic is made of'), h('p', { class: 'muted small' }, 'Share of ambient cars by model, from the game\'s catalog. The default mix is used downtown and in the other districts; these districts have their own.'),
+      h('div', { class: 'tablewrap' }, h('table', {}, h('tbody', {}, row('Default', mix.traffic), ...Object.entries(mix.district ?? {}).map(([k, v]) => row(DISTRICT_LABEL[k] ?? k, v)), mix.parking ? row('Parked at the kerb', mix.parking) : null)))) : null,
+    h('p', {}, h('a', { class: 'btn', href: 'transit.html' }, 'The city bus and routes'), h('span', { class: 'muted small' }, '  Trains: the early legacy city has a placeholder metro line; the real-scale city has no trains yet.')),
+    h('h2', {}, 'Planned'),
+    h('p', { class: 'muted' }, 'From the vehicle system direction (docs/VEHICLE_SYSTEM_DIRECTION_2026-12.md) and the M0 specification notes. This is a plan. Nothing in this table can be driven yet, and there is no named model list beyond the five cars above.'),
+    h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['Class', 'Plan', 'Status'].map(t => h('th', {}, t)))),
+      h('tbody', {}, PLANNED.map(r => h('tr', {}, h('th', {}, r[0]), h('td', {}, r[1]), h('td', {}, h('span', { class: r[2].startsWith('Buses') ? 'pill warn' : 'pill' }, r[2]))))))),
+    h('p', { class: 'muted small' }, 'Build order set by the project: a car hero vehicle first, then motorcycle and bicycle, then boat, then helicopter and plane. Damage that changes handling and a garage that stores any number of owned vehicles are requirements of the plan. Done so far: the M0 specification (schemas, validators and a parameter evaluator for eight classes: car, motorcycle, bicycle, boat, helicopter, plane, bus, rail) lives in GameSystems; it describes vehicles, it does not drive any.'),
+    h('p', {}, h('a', { class: 'btn', href: 'docs.html#/VEHICLE_SYSTEM_DIRECTION_2026-12' }, 'Vehicle system direction'), ' ', h('a', { class: 'btn', href: 'docs.html#/M0_SPECS_NOTES' }, 'M0 specs notes'), ' ', h('a', { class: 'btn', href: 'docs.html#/milestones/0.3' }, 'Milestone 0.3')),
+    h('h2', {}, 'The five cars in detail'),
+  ];
+}
+
 try {
   const data = await getJSON('vehicles.json');
+  // AST-0 is removing the Aster Sedan from the game; drop this line (and the model) once the pin is past that merge
+  for (const v of data.vehicles) if (v.id === 'aster_sedan') v.label += ' (being removed)';
   const { vehicles, paints } = data;
   app.replaceChildren(
     h('h1', {}, 'Vehicles'),
     h('p', { class: 'lede' }, `${vehicles.length} original, drivable vehicle models with a tintable paint material, opening doors, hood and tailgate, and a physical driving model. Specs come straight from each model's vehicle.json.`),
     h('p', { class: 'muted small' }, 'The viewer loads the lower level of detail the game uses at mid range (LOD1; the Aster uses its low model) to keep this page light. The in-game close-up models have up to 155,000 triangles.'),
+    ...roadmap(data),
     h('div', { class: 'panel' }, h('h3', {}, 'Levels of detail in the game (L1)'),
       h('p', {}, 'The low-detail stand-ins are gone. Each level of detail is now the same car model with fewer triangles, and far away a car is an octahedral impostor baked from the real model, so it keeps its shape and colour. Switch distances sit far out, hold a margin and cross-fade. On HIGH a car is full detail within 18 m, LOD1 to 70 m, LOD2 to 120 m and an impostor out to the 205 m draw distance; MEDIUM uses 14, 45 and 80 m with an impostor to 135 m; LOW 10, 24 and 42 m to 88 m; MINIMAL 6, 14 and 26 m to 56 m. Parked cars and traffic stay in range farther than before.'),
       h('p', {}, h('span', { class: 'pill good' }, 'fixed'), ' The player\'s own car used to be drawn where it had last been parked or walked while you drove it, so the chase camera showed the driver crouched on the empty road. The batching code settled any moving car; it now settles a car only while its pose is unchanged, and a regression check drives above 35 km/h on every tier and asserts the car is drawn within 1.5 m of where it is.'),

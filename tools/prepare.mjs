@@ -107,7 +107,10 @@ const round = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
       materials: v.materialNotes, licence: v.license, source: v.source,
     };
   });
-  writeData('vehicles.json', { paints, vehicles });
+  // the traffic mix tables are module constants in catalog.js; read them from the source text
+  const table = name => { const key = `const ${name} = `, a = source.indexOf(key); if (a < 0) return null; return new Function(`return ${source.slice(a + key.length, source.indexOf(';', a))}`)(); };
+  const mix = { traffic: table('TRAFFIC'), district: table('DISTRICT_TRAFFIC'), parking: table('PARKING_WEIGHTS') };
+  writeData('vehicles.json', { paints, vehicles, mix });
   for (const v of vehicles) copy(R('public/vehicle-assets', v.model), `models/vehicles/${v.model}`);
   copy(R('public/vehicle-assets/aster_sedan.glb'), 'models/vehicles/aster_sedan.glb'); // the scenes car: full model with door clips
   log(`${vehicles.length} vehicles, ${paints.length} paints`);
