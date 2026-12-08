@@ -179,3 +179,7 @@ table.kv td { font-family: var(--mono); padding: 3px 0; }
 .clips .clip.specific .tag { color: var(--accent2); }
 .clips .clip[aria-pressed="true"] { border-color: var(--accent); }
 #usage { margin-top: 22px; }
+
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; margin: 14px 0; }
+.shots figure { margin: 0; }
+.shots img { width: 100%; height: auto; display: block; }

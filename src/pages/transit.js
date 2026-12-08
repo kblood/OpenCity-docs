@@ -15,7 +15,7 @@ try {
     h('h1', {}, 'Public transport'),
     h('p', { class: 'lede' }, 'The city has buses with timetables, stops, fares and a bus you can ride. The system itself (timetables, headways, queues, fares, the vehicle cycle) is the GameSystems transit kit; the game adds the adapter that puts buses on the lane graph, the stops in the street, the passenger interaction and the bus model.'),
     h('h2', {}, 'Riding a bus'),
-    h('div', { class: 'grid' },
+    h('div', { class: 'shots' },
       fig('img/bus-stop.jpg', 'The player standing at a bus stop pole beside a dwelling city bus, with the prompt F board R2 North-South Arterial to Southfield, 3 dollars', 'At a stop (HIGH tier, 14:00, ?world=real). The prompt names the line, the last stop of the leg and the fare.'),
       fig('img/bus-riding.jpg', 'Chase camera looking down into the saloon of a bus at night while the player rides', 'Riding, at night (HIGH tier): the rider gets the roof-less cutaway mesh and a camera lift, so the saloon, seats and rails are visible.'),
       fig('img/bus-night.jpg', 'A city bus seen from the front three-quarter at night with head lamps and a lit destination display', 'Front three-quarter at night (MEDIUM tier): head lamps, the lit destination display and the saloon light.'),
