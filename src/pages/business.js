@@ -10,9 +10,9 @@ function diagram() {
   const arrow = (x1, y1, x2, y2, label, ly = -8) => `<g stroke="currentColor" fill="none" stroke-width="1.6" opacity=".9"><path d="M${x1} ${y1} L${x2} ${y2}" marker-end="url(#ah)"/></g><text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + ly}" text-anchor="middle" fill="currentColor" font-size="12">${label}</text>`;
   return `<svg viewBox="0 0 900 230" width="100%" role="img" aria-label="Hold-up states: idle, filling, robbed, then back to idle after the cooldown"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
     ${box(10, 60, 150, 'idle', 'shop open, serving')}${box(270, 60, 190, 'filling', 'clerk fills the bag')}${box(570, 60, 220, 'robbed', 'shut, clerk gone or cowering')}
-    ${arrow(160, 89, 270, 89, 'aim at clerk: alarm')}${arrow(460, 89, 570, 89, 'done, or rush (U)')}
+    ${arrow(160, 89, 270, 89, 'aim held: alarm')}${arrow(460, 89, 570, 89, 'done, or rush (U)')}
     <path d="M680 118 C680 200 85 200 85 118" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)" opacity=".9"/><text x="380" y="196" text-anchor="middle" fill="currentColor" font-size="12">cooldown ends: reopens, register refilled</text>
-    <path d="M365 118 C365 160 600 160 650 118" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#ah)" opacity=".7"/><text x="520" y="152" text-anchor="middle" fill="currentColor" font-size="12" opacity=".85">aim lost: robbed, no payout</text></svg>`;
+    <path d="M365 118 C365 160 600 160 650 118" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#ah)" opacity=".7"/><text x="520" y="152" text-anchor="middle" fill="currentColor" font-size="12" opacity=".85">hero shot or robber stopped: no payout</text></svg>`;
 }
 
 try {
@@ -29,23 +29,22 @@ try {
   const rows = [...groups.values()].sort((a, b) => a.payout[1] - b.payout[1]);
   app.replaceChildren(
     h('h1', {}, 'Shops and robbery'),
-    h('p', { class: 'lede' }, `Shops in OpenCity are real businesses: opening hours, stock, prices, staff, customers and a till with cash in it. The rules live in the GameSystems business kit; the game gives them a body (clerks, doors, prompts, police response). This page describes how a hold-up plays on OpenCity master as it is pinned for this site. ${data.total} business types exist; ${data.types.length} can be robbed.`),
-    h('div', { class: 'panel' }, h('h3', {}, 'Work in progress'), h('p', {}, h('span', { class: 'pill warn' }, 'not on master'), ' A redesigned stick-up, where clerks comply, secretly call the police or play the hero, is being built in a separate lane and has not been merged. Nothing here describes that behaviour. This page will be rewritten when it lands.')),
-    h('h2', {}, 'How a hold-up works today'),
+    h('p', { class: 'lede' }, `Shops in OpenCity are real businesses: opening hours, stock, prices, staff, customers and a till with cash in it. The rules live in the GameSystems business kit; the game gives them a body (clerks, doors, prompts, police response). This page describes how a hold-up plays on OpenCity master as it is pinned for this site, including the stick-up redesign (R7-8b). ${data.total} business types exist; ${data.types.length} can be robbed.`),
+    h('h2', {}, 'How a hold-up works'),
     h('div', { html: diagram() }),
     h('div', { class: 'cols' },
       h('div', { class: 'panel' }, h('h3', {}, 'The steps'), h('ol', {},
-        h('li', {}, h('b', {}, 'Aim.'), ' Go into aim mode on foot with the clerk within 9 m, in line of sight and under your crosshair (within about 7 degrees). That alone starts the hold-up.'),
-        h('li', {}, h('b', {}, 'Alarm.'), ' The silent alarm is triggered the moment you start. The clerk speaks a line ("Silent alarm is on. They are coming."). After a short delay (0.6 to 1.4 s) a store alarm report reaches the police system, plus any witnesses and officers who see it, and your wanted level rises.'),
-        h('li', {}, h('b', {}, 'Fill the bag.'), ' The prompt reads "Clerk filling bag" with a percentage. Keep aiming. A longer wait pays more, between the minimum and the maximum payout for that shop.'),
-        h('li', {}, h('b', {}, 'Rush or finish.'), ' Press U to take what is in the bag now, or let the bar fill. You get paid out of the till, never more than it holds.'),
-        h('li', {}, h('b', {}, 'Lower your weapon too early'), ' and the clerk gives you nothing: the shop is still robbed and closes.'),
+        h('li', {}, h('b', {}, 'Aim.'), ' Go into aim mode on foot with the clerk within 9 m, in line of sight and under your crosshair (within about 7 degrees) for about a third of a second. A glance across the clerk while raising the weapon no longer starts it by accident.'),
+        h('li', {}, h('b', {}, 'Police.'), ' Nothing is reported automatically. Only the clerk calls the police (see the three kinds below), and that call puts a store robbery on the wanted system and raises your level.'),
+        h('li', {}, h('b', {}, 'The clerk complies.'), ' Once it has started the clerk assumes they will be shot if they stop, so the bag keeps filling even if you lower the weapon. The prompt reads "Clerk filling bag" with a percentage; U takes what is in the bag now.'),
+        h('li', {}, h('b', {}, 'It ends early only if'), ' you are knocked out or killed, you are arrested, or you run more than 16 m from the clerk (the clerk stops filling and calls it in). Otherwise you get the payout, scaled by how full the bag was, never more than the till holds.'),
         h('li', {}, h('b', {}, 'Aftermath.'), ' The shop shuts ("shut after the robbery"), customers flee and the clerk runs or cowers. After the cooldown it reopens and the till is topped up.'))),
-      h('div', { class: 'panel' }, h('h3', {}, 'What this does not do'), h('ul', {},
-        h('li', {}, 'The clerk is not an actor with a choice: every clerk reacts the same way, and does not resist, plead differently, or call the police on their own initiative.'),
-        h('li', {}, 'There is no way to tie up, threaten a customer or shoot the clerk to speed things up in this mechanic.'),
-        h('li', {}, 'The bank has a vault heist state machine in the kit (alarm, drill the door for 18 s, loot up to a bag cap, a 15 minute cooldown) with mission hooks. It is not documented here as a playable feature because it is driven by missions, not by the hold-up described above.'))),
-    ),
+      h('div', { class: 'panel' }, h('h3', {}, 'Three kinds of clerk'), h('p', { class: 'muted small' }, 'Each clerk has a temperament that is rolled for every robbery of that shop and is the same every time for the same shop and robbery number.'),
+        h('ul', {},
+          h('li', {}, h('b', {}, 'Complies (about 80 %).'), ' Hands over the money. Four to nine seconds after you have gone, they call the police.'),
+          h('li', {}, h('b', {}, 'Calls the police in secret (about 14 %).'), ' While the bag is filling, 1.2 to 3.4 seconds in, they raise the alarm to the police without you seeing.'),
+          h('li', {}, h('b', {}, 'Plays hero (about 6 %).'), ' 1.6 to 3.2 seconds in they pull a weapon and fire one shot at you if you are within 14 m. It does 22 damage, the hold-up is cancelled with no payout, and the police are called.')),
+        h('p', { class: 'muted small' }, 'Not covered: clerks do not move around, take cover or chase you, and there is no way to tie up or threaten customers. The bank has a vault heist state machine in the kit (alarm, drill the door for 18 s, loot up to a bag cap) driven by missions, not by this hold-up, so it is not described as a playable feature here.'))),
     h('h2', {}, 'Payouts by business type'),
     h('p', { class: 'muted' }, 'Read from the kit\'s own type table. The register holds a random amount inside its range and refills towards the middle after a robbery.'),
     h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['Business types', 'Till ranges ($)', 'Bag fills in (s)', 'Payout ($)', 'Alarm delay (s)', 'Clerk', 'Shut for (s)'].map(t => h('th', {}, t)))),
