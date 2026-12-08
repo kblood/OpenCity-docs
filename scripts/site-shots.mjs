@@ -43,7 +43,7 @@ if (!base) throw new Error('give --base=<url> or --dir=<dist-site>');
 if (!base.endsWith('/')) base += '/';
 
 const VIEWPORTS = [['desktop', { width: 1440, height: 900, deviceScaleFactor: 1 }], ['phone', { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]];
-const PAGES = ['index', 'animations', 'animation-system', 'animals', 'weapons', 'vehicles', 'radio', 'city', 'docs', 'systems', 'credits'];
+const PAGES = ['index', 'animations', 'animation-system', 'animals', 'weapons', 'vehicles', 'transit', 'business', 'radio', 'city', 'docs', 'systems', 'credits'];
 const problems = [], report = [];
 
 const browser = await puppeteer.launch({ executablePath: chromePath, headless: true, args: chromeArgs({ extra: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox'] }) });
@@ -204,6 +204,11 @@ try {
           await open(name);
           await delay(name === 'weapons' || name === 'vehicles' || name === 'city' ? 2500 : 600);
           await shot(name);
+          // every image on the page must have loaded; a full-page shot for the pages that carry pictures
+          await page.evaluate(() => Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => {}); })));
+          const broken = await page.evaluate(() => [...document.images].filter(i => !i.naturalWidth).map(i => i.getAttribute('src')));
+          if (broken.length) note('image', `not loaded: ${broken.join(', ')}`);
+          if (['transit', 'business', 'city', 'vehicles'].includes(name)) { await delay(600); await page.screenshot({ path: join(out, `${vpName}-${name}-full.png`), fullPage: true }); report.push(`${vpName}-${name}-full.png`); }
           await overflow();
         }
       } catch (error) { note('script', `${name}: ${error.message}`); try { await shot(`${name}-FAILED`); } catch { /* page gone */ } }

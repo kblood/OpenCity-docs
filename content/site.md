@@ -6,9 +6,11 @@ Everything the pages show comes from that commit: the viewers import the game's 
 
 ## Pages
 
-Home (milestones and playable builds), Animations (scripted multi-actor car scenes, including the car theft), How animation works (state machine and layer diagram plus live blend, layer, additive, transition and IK demos on the game's animation kit), Animals (the fauna simulation), Weapons (catalogue, stats, sound, a usage demo per weapon on the weapon-pose layer, and each weapon's animation clip set), Vehicles, Radio (the game's own radio code), City (the generated map), Docs (the design documents, searchable), Systems and Credits.
+Home (milestones and playable builds), Animations (scripted multi-actor car scenes, including the car theft), How animation works (state machine and layer diagram plus live blend, layer, additive, transition and IK demos on the game's animation kit), Animals (the fauna simulation), Weapons (catalogue, stats, sound, a usage demo per weapon on the weapon-pose layer, and each weapon's animation clip set), Vehicles (with the levels of detail and the player-car fix), Public transport (the city bus, stops, routes and a map of the real-city network), Shops and robbery (how a hold-up plays on master today), Radio (the game's own radio code), City (the generated legacy map and the real-scale `?world=real` city with its far skyline), Docs (the design documents, searchable), Systems and Credits.
 
 The weapon demos show the animation, sound and aim of each weapon class. The target dummy, muzzle flash, tracer, hit sparks and the grenade blast are drawn by this site; the game's damage, vehicle and explosion code is not loaded there. Fists, shooting vehicles and the explosion chain are not shown yet.
+
+The site documents what is on OpenCity master at the pinned commit. Work still on lanes (a redesigned shop stick-up, trains and bus shelters, further performance and far-field passes) is deliberately left out until it merges.
 
 ## Building
 

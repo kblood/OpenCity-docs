@@ -8,6 +8,8 @@ const cards = [
   ['animals.html', 'Animals', 'Cats and dogs driven by the fauna code of the game: flee, wander, trust and the clip each state plays.'],
   ['weapons.html', 'Weapons', '25 original weapon models with stats, a usage demo per weapon (draw, aim, fire, reload, swing, throw) and its animation set.'],
   ['vehicles.html', 'Vehicles', 'Five drivable cars and trucks with specs, paint choices and opening doors, hood and tailgate.'],
+  ['transit.html', 'Public transport', 'The new 12 m city bus, stops, fares and routes, with the real-city network drawn on a map.'],
+  ['business.html', 'Shops and robbery', 'How a shop hold-up plays today: aim, alarm, filling the bag, the cooldown, and what each business pays.'],
   ['radio.html', 'Radio', 'A working car radio: tune the dial, hear the real programme, crossfades and breaks, with the licence of every track.'],
   ['city.html', 'City design', 'A top-down map from the game\'s own generator, plus the real-scale plan compared with today.'],
   ['docs.html', 'Documentation', 'Searchable design notes, research reports, milestone lists and architecture overviews.'],
@@ -15,11 +17,11 @@ const cards = [
   ['credits.html', 'Credits and licences', 'Every asset group with author, source and licence. Commercial-safe only.'],
 ];
 try {
-  const ms = await getJSON('milestones.json');
+  const [ms, sys] = await Promise.all([getJSON('milestones.json'), getJSON('systems.json')]);
   const done = m => m.items.filter(i => i.done).length;
   app.replaceChildren(
     h('section', { class: 'hero' }, h('h1', {}, 'An open city, built ', h('span', {}, 'in the browser')),
-      h('p', { class: 'lede' }, 'OpenCity is an original open-world action game in development: a seeded city with on-foot combat, ambient pedestrians, traffic, police, radio, shops, water and weather, running on three.js and a library of reusable kits. Nothing in it is copied from an existing game. This site shows what exists, live, and documents how it is designed.'),
+      h('p', { class: 'lede' }, 'OpenCity is an original open-world action game in development: a seeded city (and an optional 1.22 km real-scale city) with on-foot combat, ambient pedestrians, traffic, buses, police, radio, shops, water and weather, running on three.js and a library of reusable kits. Nothing in it is copied from an existing game. This site shows what exists, live, and documents how it is designed.'),
       h('p', {}, h('a', { class: 'btn primary', href: `${PLAY}m/0.2/` }, 'Play the 0.2 build'), ' ', h('a', { class: 'btn', href: 'docs.html#/architecture/overview' }, 'Read the architecture'), ' ', h('a', { class: 'btn', href: REPO }, 'Source on GitHub'))),
     h('h2', {}, 'Explore'),
     h('div', { class: 'grid' }, cards.map(([href, title, text]) => h('a', { class: 'card', href }, h('h3', {}, title), h('p', {}, text)))),
@@ -35,7 +37,7 @@ try {
     h('h2', {}, 'What is under the hood'),
     h('div', { class: 'cols' },
       h('div', { class: 'panel' }, h('h3', {}, 'Four quality tiers'), h('p', {}, 'MINIMAL, LOW, MEDIUM and HIGH switch at runtime: draw distance, shadows, facade detail and pixel ratio. Systems cost close to nothing when idle.'), h('a', { href: 'docs.html#/architecture/quality-tiers' }, 'Quality tiers')),
-      h('div', { class: 'panel' }, h('h3', {}, 'Reusable kits'), h('p', {}, '41 GameSystems kits (vehicles, weapons, avatar, water, weather, transit...) are vendored and pinned by hash; the game is the glue.'), h('a', { href: 'systems.html' }, 'Systems and kits')),
+      h('div', { class: 'panel' }, h('h3', {}, 'Reusable kits'), h('p', {}, `${sys.extensions.length} GameSystems kits (vehicles, weapons, avatar, water, weather, transit, far-field...) are vendored and pinned by hash; the game is the glue.`), h('a', { href: 'systems.html' }, 'Systems and kits')),
       h('div', { class: 'panel' }, h('h3', {}, 'A GPU test farm'), h('p', {}, 'Every visual change is verified on real GPUs, spread over the machines on the LAN, by driving the game with real input.'), h('a', { href: 'docs.html#/architecture/gpu-farm' }, 'GPU farm'))));
   ready();
 } catch (error) { fail(error, app); }
