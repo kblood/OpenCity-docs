@@ -1,4 +1,5 @@
-import { chrome, $, h, getJSON, fmt, fail, ready, REPO } from '../common.js';
+import { chrome, $, h, getJSON, fmt, fail, ready, REPO, PLAY } from '../common.js';
+import { drawRealMap, attachPanZoom, SITE_GROUPS, groupOf } from '../real-map.js';
 
 chrome('city');
 const app = $('#app');
@@ -107,7 +108,7 @@ function crossSection(name, street, pxPerM, maxRow) {
 }
 
 try {
-  const [city, ms] = await Promise.all([getJSON('city.json'), getJSON('milestones.json')]);
+  const [city, ms, real2] = await Promise.all([getJSON('city.json'), getJSON('milestones.json'), getJSON('realcity.json')]);
   const { legacy, real } = city.scale;
   const districtCounts = {};
   for (const b of city.blocks) districtCounts[b.district] = (districtCounts[b.district] ?? 0) + 1;
@@ -136,7 +137,8 @@ try {
 
   app.replaceChildren(
     h('h1', {}, 'City design'),
-    h('p', { class: 'lede' }, 'The map below is generated live from the game\'s own city generator (src/game/city, seed ' + city.seed + '), not drawn by hand. Below it: the real-scale plan (R7) that replaces today\'s toy-sized grid.'),
+    h('p', { class: 'lede' }, 'The game has two cities. The default, legacy city is a compact seeded grid (seed ' + city.seed + '); the real-scale city (?world=real) is 1.22 km across with realistic street widths, block sizes and building sizes. Both maps on this page are drawn from the game\'s own generators (src/game/city), not by hand. The legacy city comes first, the real city below it.'),
+    h('h2', {}, 'Legacy city (the default)'),
     h('div', { class: 'toolbar', id: 'layers' }),
     h('div', { class: 'mapwrap' }, h('canvas', { id: 'map', style: 'height:min(70vh,640px)', 'aria-label': 'Top-down city map' })),
     h('div', { class: 'legend', id: 'legend' }),
@@ -150,6 +152,33 @@ try {
       h('div', { class: 'panel' }, h('h3', {}, 'Districts'), h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['District', 'Blocks', 'Crowd density'].map(t => h('th', {}, t)))),
         h('tbody', {}, Object.entries(city.districts).filter(([k]) => districtCounts[k]).map(([k, d]) => h('tr', {}, h('td', {}, h('i', { style: `display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:8px;background:${d.color}` }), d.name), h('td', {}, districtCounts[k]), h('td', {}, `${Math.round(d.people * 100)}%`))))))),
     ),
+    h('h2', { id: 'real' }, 'The real-scale city (?world=real)'),
+    h('p', {}, `Add ?world=real to the game's address and it builds a city of about ${fmt(real2.stats.extent[0], 0)} x ${fmt(real2.stats.extent[1], 0)} m (${real2.stats.areaKm2} km², ${real2.stats.tiles} tiles of 192 m) in four districts, laid out from the R7 street and block kit: two 30 m arterials, multi-lane roads with turn lanes, ${real2.stats.junctions} junctions and ${real2.stats.lanes} lane edges for traffic, and ${real2.stats.sites} building sites with real footprints. The legacy city is still the default and is kept byte-for-byte (a hash-pinned fixture), so the two can be compared on any change.`),
+    h('div', { class: 'toolbar', id: 'rlayers' }),
+    h('div', { class: 'mapwrap' }, h('canvas', { id: 'rmap', style: 'height:min(70vh,640px)', 'aria-label': 'Top-down map of the real-scale city' })),
+    h('div', { class: 'legend', id: 'rlegend' }),
+    h('p', { class: 'muted small' }, 'Drag to pan, scroll or pinch to zoom. The sea is to the east and a small lake sits at the edge of the city. Police and rescue stations are blue and red squares, bus stops white dots; yellow diamonds (switch Anchors on) are a few of the named anchors.'),
+    h('div', { class: 'cols' },
+      h('div', { class: 'panel' }, h('h3', {}, 'What is in it'), h('div', { class: 'tablewrap' }, h('table', {}, h('tbody', {},
+        [['Size', `${fmt(real2.stats.extent[0], 0)} x ${fmt(real2.stats.extent[1], 0)} m of tiles; sea and a far skyline beyond the quay`],
+          ['Districts', real2.districts.map(d => `${d.id} (${d.blocks} blocks, ${d.lots} lots)`).join(', ')],
+          ['Sites', Object.entries(real2.stats.byArchetype).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${v} ${k.replace(/-real$/, '').replace(/-/g, ' ')}`).join(', ')],
+          ['Roads', `${real2.stats.junctions} junctions, ${real2.stats.lanes} lanes, ${real2.stats.connectors} connectors; signal plans favour the arterials`],
+          ['Collision', `${fmt(real2.stats.solid, 0)} solid colliders out of ${fmt(real2.stats.structures, 0)} structures`],
+        ].map(([k, v]) => h('tr', {}, h('th', {}, k), h('td', {}, v))))))),
+      h('div', { class: 'panel' }, h('h3', {}, 'Named anchors'), h('p', { class: 'muted small' }, `${real2.anchors.length} named points (spawn, every shop door and counter, ATMs, bus stops, garages, the quay, the beach, a swim spot, one per district street) resolve in both worlds, so a test or a screenshot script can say "go to shop-bank-1-door" and land in the right place in either city.`),
+        h('p', { class: 'small' }, real2.anchors.filter(a => /^(spawn|plaza-centre|hospital-1|police-station|home-bay|quay|beach|swim-bay|downtown-street|midrise-street|corridor-street|suburb-street|bus-stop-1)$/.test(a.name)).map(a => h('span', { class: 'pill' }, a.name))),
+        h('p', { class: 'muted small' }, h('a', { href: `${REPO}/blob/master/docs/evidence/r7-8/README.md` }, 'Anchor table and test hooks')))),
+    h('div', { class: 'grid' },
+      h('figure', { class: 'card' }, h('img', { src: 'img/real-high-street.jpg', alt: 'The high street in the real-scale city: a diner, a bank and shops under signs, parked cars along the kerb', style: 'width:100%;border-radius:8px', loading: 'lazy' }), h('figcaption', { class: 'muted small' }, 'The Ledger high street in ?world=real (HIGH tier, 14:00): shopfronts with signs, kerb parking, real-width lanes.')),
+      h('figure', { class: 'card' }, h('img', { src: 'img/real-city-sheet.jpg', alt: 'Contact sheet of the real city on foot by day, by night and driving, in downtown, mid-rise and suburb', style: 'width:100%;border-radius:8px', loading: 'lazy' }), h('figcaption', { class: 'muted small' }, 'Contact sheet from the R7-5 evidence: rows are day on foot, night on foot, day driving; columns are downtown, mid-rise and suburb.')),
+      h('figure', { class: 'card' }, h('img', { src: 'img/far-field-before-after.jpg', alt: 'Waterfront at the quay by day and night, without and with the far skyline', style: 'width:100%;border-radius:8px', loading: 'lazy' }), h('figcaption', { class: 'muted small' }, 'The far skyline (R4-1b). Left: far field off. Right: on. The towers across the bay, the far sea and the haze come from the far-field kit, not from playable tiles.'))),
+    h('div', { class: 'panel' }, h('h3', {}, 'The far skyline'), h('p', {}, 'Behind the playable area the game draws a far field out to the horizon: tower forms with setbacks and crowns, beachfront slabs, landmarks (a customs tower, a cathedral, a radio mast, lighthouses, water towers), tree clumps kept 500 m clear of the playable edge, a far sea that continues the bay\'s colour, and a haze that fades near and far alike. At night windows are lit per building, street lamps vary by neighbourhood and tall tops carry flashing red aviation lights. Draw calls are capped per tier (18 on HIGH, 14 on MEDIUM, 8 on LOW, 3 on MINIMAL).'),
+      h('p', {}, h('span', { class: 'pill warn' }, 'honest'), ' The skyline did not reach its own blind-review bar: three rounds scored 3.33, 3.50 and 3.49 out of 5 against a bar of 3.8. That is a large step up from the first version (2.85) but it still reads as a stand-in.')),
+    h('div', { class: 'panel' }, h('h3', {}, 'What works and what does not in the real city, today'),
+      h('p', {}, h('span', { class: 'pill good' }, 'works'), ' Walking, driving, parking, shops, garages, water and swimming, animals, the minimap, police and fire dispatch, a bus network and signalled traffic, street trees and street lights, night and day, all four quality tiers.'),
+      h('p', {}, h('span', { class: 'pill warn' }, 'not yet'), ' The legacy city is still the default and the one in the playable milestone builds. Industrial and dock areas are left out, alleys are not drawn, corners have no radii, the low tiers have weak night street lighting, and the far skyline is below its quality bar.'),
+      h('p', {}, h('a', { class: 'btn primary', href: `${PLAY}?world=real` }, 'Try ?world=real'), ' ', h('a', { class: 'btn', href: 'transit.html' }, 'Buses and stops'))),
     h('h2', {}, 'Legacy versus real scale (R7)'),
     h('p', {}, 'Research lane R7 measured today\'s city and found the human-sized parts right (player, cars, doors, a 12 m street) but everything measured in plan too small: 36 m blocks, roads and sidewalks taking 58 percent of the ground, 45 m² houses and a 124 m² supermarket. The fix is a new plan, not a scale factor: compress the distance between districts, never the size of what stands in them.'),
     h('div', { class: 'panel' }, h('h3', {}, 'Street cross-sections, to scale'), h('p', { class: 'muted small' }, 'Strips from property line to property line. Grey sidewalk, green verge, mint bike lane, slate parking, dark lanes.'),
@@ -166,8 +195,8 @@ try {
         ['Footprints', 'Convenience store 38 m², supermarket 124 m²', `Convenience ${real.footprint.convenience} m², supermarket ${real.footprint.supermarket} m²`],
       ].map(([k, a, b]) => h('tr', {}, h('th', {}, k), h('td', {}, a), h('td', {}, b))))))),
     h('div', { class: 'panel' }, h('h3', {}, 'Status, honestly'),
-      h('p', {}, h('span', { class: 'pill good' }, 'done'), ' Step zero: ', h('code', {}, 'src/game/city/scale.js'), ' holds both profiles and the generators read the legacy one (city unchanged, bit for bit).'),
-      h('p', {}, h('span', { class: 'pill warn' }, 'planned'), ` The street/block kit in GameSystems world-layout, multi-lane graph, real-size building archetypes and the ?world=real cutover (lanes R7-1 to R7-9) are scheduled for milestone ${ms.milestones.at(-1)?.version ?? '0.4'}. Nothing reads the real profile yet, so there is no real-scale map to draw: the comparison above is the plan's numbers, drawn to scale.`),
+      h('p', {}, h('span', { class: 'pill good' }, 'done'), ' ', h('code', {}, 'src/game/city/scale.js'), ' holds both profiles; the street and block kit, the multi-lane graph, real-size building archetypes and the ', h('code', {}, '?world=real'), ' city (R7-1 to R7-8) are on master, and the legacy generator is unchanged, bit for bit.'),
+      h('p', {}, h('span', { class: 'pill warn' }, 'planned'), ` Making the real city the default is not scheduled yet; milestone ${ms.milestones.at(-1)?.version ?? '0.4'} covers streaming and population. The comparison table above is the plan's numbers; the real map above is what the generator produces today.`),
       h('p', {}, h('a', { class: 'btn', href: 'docs.html#/research/R7_CITY_SCALE' }, 'Read the R7 report'), ' ', h('a', { class: 'btn', href: 'docs.html#/architecture/city-generation' }, 'How the city is generated'), ' ', h('a', { class: 'btn', href: `${REPO}/blob/master/src/game/city/scale.js` }, 'scale.js'))));
 
   // layers + interaction
@@ -203,6 +232,18 @@ try {
     redraw();
   });
   canvas.addEventListener('wheel', e => { e.preventDefault(); view.scale = Math.min(12, Math.max(0.25, view.scale * Math.exp(-e.deltaY * 0.0015))); redraw(); }, { passive: false });
-  ready({ blocks: city.blocks.length });
+  // real-city map
+  {
+    const rl = { blocks: true, districts: true, roads: true, buildings: true, routes: true, stops: true, stations: true, anchors: false, labels: true };
+    const rlabels = { blocks: 'Blocks', districts: 'District tint', roads: 'Roads', buildings: 'Buildings', routes: 'Bus routes', stops: 'Bus stops', stations: 'Police and fire', anchors: 'Anchors', labels: 'District names' };
+    const rc = $('#rmap'); const rv = { cx: 0, cz: 0, scale: 0.5 };
+    const rredraw = () => drawRealMap(rc, real2, rl, rv);
+    for (const key of Object.keys(rl)) $('#rlayers').append(h('button', { 'aria-pressed': String(rl[key]), onclick: e => { rl[key] = !rl[key]; e.currentTarget.setAttribute('aria-pressed', String(rl[key])); rredraw(); } }, rlabels[key]));
+    $('#rlegend').append(...Object.values(SITE_GROUPS).map(g => h('span', {}, h('i', { style: `background:${g.color}` }), g.label)), h('span', {}, h('i', { style: 'background:#245a86' }), 'Sea and lake'));
+    const rfit = () => { rv.scale = Math.min(rc.clientWidth / 1500, rc.clientHeight / 1320); rv.cx = 120; rv.cz = 0; };
+    rfit(); rredraw(); new ResizeObserver(() => { rfit(); rredraw(); }).observe(rc); attachPanZoom(rc, rv, rredraw);
+    window.__realCity = { view: rv, redraw: rredraw, layers: rl, groupOf };
+  }
+  ready({ blocks: city.blocks.length, realSites: real2.sites.length });
   window.__city = { view, redraw, layers };
 } catch (error) { fail(error, app); }
