@@ -241,6 +241,45 @@ const round = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
   log(`city: ${blocks.length} blocks, ${roads.length} road segments`);
 }
 
+// ---------------------------------------------------------------------------------------------------- real city (?world=real)
+{
+  const { generateRealCity, realCityStats } = await import(pathToFileURL(R('src/game/city/real-city.js')).href);
+  const city = generateRealCity();
+  const stats = realCityStats(city);
+  const shape = s => s.type === 'ellipse' ? { ellipse: { center: s.center, radius: s.radius } } : s.type === 'rect' ? { rect: [...s.min, ...s.max] } : { polygon: s.points };
+  const stops = city.transitData.stops.map(s => ({ id: s.id, name: s.name, x: round(s.at[0], 1), z: round(s.at[1], 1) }));
+  writeData('realcity.json', {
+    bounds: city.bounds, edge: city.cityEdge, stats,
+    roads: city.roadSurfaces.map(r => r.map(v => round(v, 1))),
+    blocks: city.blocks.map(b => ({ district: b.realDistrict ?? b.district, rect: b.extent.map(v => round(v, 1)) })),
+    sites: city.sites.map(s => ({ a: s.archetype, name: s.name, h: round(s.height ?? 0, 1), r: [...s.bounds.min, ...s.bounds.max].map(v => round(v, 1)) })),
+    water: city.water.bodies.map(b => ({ id: b.id, kind: b.kind, ...shape(b.shape) })),
+    districts: city.districts.map(d => ({ id: d.id, size: d.size, blocks: d.stats.blocks, lots: d.stats.lots, streetShare: d.stats.streetShare, polygon: d.polygon.map(p => p.map(v => round(v, 1))) })),
+    anchors: Object.entries(city.anchors).map(([name, a]) => ({ name, kind: a.kind, x: round(a.position[0], 1), z: round(a.position[2], 1) })),
+    stations: city.policeStations.map(p => ({ name: p.name, kind: p.kind, x: round(p.x, 1), z: round(p.z, 1) })),
+    transit: { stops, lines: city.transitData.lines.map(l => ({ id: l.id, name: l.name, color: l.color, loop: !!l.loop, stops: l.stops, back: l.return ?? [], capacity: l.vehicle?.capacity ?? null, service: l.service })) },
+  });
+  const legacy = JSON.parse(readFileSync(R('src/game/transit/data/opencity.transit.json'), 'utf8'));
+  writeData('transit.json', {
+    legacy: { stops: legacy.stops.length, lines: legacy.lines.map(l => ({ id: l.id, name: l.name, mode: l.mode, stops: l.stops.length })) },
+    real: { stops: stops.length, lines: city.transitData.lines.map(l => ({ id: l.id, name: l.name, mode: l.mode, stops: l.stops.length + (l.return?.length ?? 0), loop: !!l.loop, service: l.service, capacity: l.vehicle?.capacity ?? null })) },
+  });
+  log(`real city: ${stats.sites} sites, ${stops.length} bus stops, ${Object.keys(city.anchors).length} anchors`);
+}
+
+// ---------------------------------------------------------------------------------------------------- business robbery
+{
+  const { typeDef, BUSINESS_TYPES } = await import(pathToFileURL(R('src/vendor/extensions/business/types.js')).href);
+  const rows = BUSINESS_TYPES.map(id => typeDef(id)).filter(d => d?.robbery?.robbable).map(d => ({
+    id: d.id, label: d.label, category: d.category ?? 'retail', register: d.register, durationS: d.robbery.durationS, cooldownS: d.robbery.cooldownS,
+    payout: d.robbery.payout, alarmDelayS: d.robbery.alarmDelayS, clerkFlees: d.robbery.clerkFlees, vault: d.vault ? { cash: d.vault.cash, drillS: d.vault.drillS } : null }));
+  writeData('robbery.json', { types: rows, total: BUSINESS_TYPES.length });
+  log(`robbery: ${rows.length} robbable business types`);
+}
+
+// ---------------------------------------------------------------------------------------------------- site images
+if (existsSync(D('content/img'))) for (const name of readdirSync(D('content/img'))) copy(D('content/img', name), `img/${name}`);
+
 // ---------------------------------------------------------------------------------------------------- docs
 const DOC_SKIP = new Set(['evidence']);
 const docs = [];
@@ -351,6 +390,11 @@ log(`${unique.length} documents`);
   const animals = readJson(R('public/animal-assets/manifest.json'));
   groups.push({ id: 'animals', title: 'Cats and dogs', summary: 'Baked from creature-kit (MIT code); the generated animals are CC0-1.0. No third-party meshes or scans.',
     licences: countBy(animals.individuals, a => a.licence), rows: animals.individuals.map(a => ({ file: a.file, kind: a.kind, licence: a.licence, author: 'creature-kit (procedural)', source: a.reference })) });
+  const facade = readJson(R('public/facade-assets/licences.json'));
+  groups.push({ id: 'facades', title: 'Building facade materials', summary: facade.note, licences: countBy(facade.files, f => f.licence),
+    rows: facade.files.map(f => ({ file: f.file, kind: f.kind, licence: f.licence, author: f.author, source: (f.sources ?? []).slice(0, 2).join(', ') })) });
+  groups.push({ id: 'trees', title: 'Street trees', summary: 'Oak and conifer LOD1 models. Branch and leaf geometry generated with EZ-Tree (MIT, Copyright (c) 2024 Daniel Greenheck); bark and foliage textures are original to this project. The EZ-Tree notice ships with the files.',
+    licences: { MIT: 2 }, url: 'https://github.com/dgreenheck/ez-tree', rows: ['oak-lod1.glb', 'conifer-lod1.glb'].map(f => ({ file: f, kind: 'tree', licence: 'MIT', author: 'EZ-Tree (Daniel Greenheck); atlas forest family', source: 'https://github.com/dgreenheck/ez-tree' })) });
   const voices = readJson(R('public/audio/voices/manifest.json'));
   groups.push({ id: 'voices', title: 'Ambient voice lines (placeholder)', summary: 'Procedural vowel babble, not speech; the caption texts are original. Not shown on the site.',
     licences: { [voices.license]: voices.voices.length }, rows: [] });
