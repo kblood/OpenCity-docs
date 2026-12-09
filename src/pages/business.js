@@ -8,11 +8,11 @@ const GS = 'https://github.com/kblood/GameSystems';
 function diagram() {
   const box = (x, y, w, title, sub) => `<g><rect x="${x}" y="${y}" width="${w}" height="58" rx="9" fill="var(--panel,#1c2530)" stroke="var(--accent,#5ad0ff)"/><text x="${x + w / 2}" y="${y + 25}" text-anchor="middle" font-weight="700" fill="currentColor" font-size="15">${title}</text><text x="${x + w / 2}" y="${y + 45}" text-anchor="middle" fill="currentColor" font-size="12" opacity=".75">${sub}</text></g>`;
   const arrow = (x1, y1, x2, y2, label, ly = -8) => `<g stroke="currentColor" fill="none" stroke-width="1.6" opacity=".9"><path d="M${x1} ${y1} L${x2} ${y2}" marker-end="url(#ah)"/></g><text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + ly}" text-anchor="middle" fill="currentColor" font-size="12">${label}</text>`;
-  return `<svg viewBox="0 0 900 230" width="100%" role="img" aria-label="Hold-up states: idle, filling, robbed, then back to idle after the cooldown"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+  return `<svg viewBox="0 0 900 290" width="100%" role="img" aria-label="Hold-up states: idle, filling, robbed, then back to idle after the cooldown"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
     ${box(10, 60, 150, 'idle', 'shop open, serving')}${box(270, 60, 190, 'filling', 'clerk fills the bag')}${box(570, 60, 220, 'robbed', 'shut, clerk gone or cowering')}
     ${arrow(160, 89, 270, 89, 'aim held: alarm')}${arrow(460, 89, 570, 89, 'done, or rush (U)')}
-    <path d="M680 118 C680 200 85 200 85 118" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)" opacity=".9"/><text x="380" y="196" text-anchor="middle" fill="currentColor" font-size="12">cooldown ends: reopens, register refilled</text>
-    <path d="M365 118 C365 160 600 160 650 118" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#ah)" opacity=".7"/><text x="520" y="152" text-anchor="middle" fill="currentColor" font-size="12" opacity=".85">hero shot or robber stopped: no payout</text></svg>`;
+    <path d="M680 118 C680 250 85 250 85 118" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#ah)" opacity=".9"/><text x="380" y="248" text-anchor="middle" fill="currentColor" font-size="12">cooldown ends: reopens, register refilled</text>
+    <path d="M365 118 C365 160 600 160 650 118" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#ah)" opacity=".7"/><text x="520" y="174" text-anchor="middle" fill="currentColor" font-size="12" opacity=".85">hero shot or robber stopped: no payout</text></svg>`;
 }
 
 try {
