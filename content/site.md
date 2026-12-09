@@ -10,7 +10,7 @@ Home (milestones and playable builds), Animations (scripted multi-actor car scen
 
 The weapon demos show the animation, sound and aim of each weapon class. The target dummy, muzzle flash, tracer, hit sparks and the grenade blast are drawn by this site; the game's damage, vehicle and explosion code is not loaded there. Fists, shooting vehicles and the explosion chain are not shown yet.
 
-The site documents what is on OpenCity master at the pinned commit. Work still on lanes (a redesigned shop stick-up, trains and bus shelters, further performance and far-field passes) is deliberately left out until it merges.
+The site documents what is on OpenCity master at the pinned commit. Work still on lanes (further performance and far-field passes) is deliberately left out until it merges.
 
 ## Building
 

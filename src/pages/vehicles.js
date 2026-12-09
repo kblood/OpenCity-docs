@@ -12,7 +12,7 @@ const PLANNED = [
   ['Boats', 'A planing runabout and a displacement launch, built on the game\'s water.', 'Spec only.'],
   ['Helicopters', 'A light utility helicopter with an arcade-to-sim assist. The police helicopter that exists today is a scripted prop with no flight model.', 'Spec only.'],
   ['Small planes', 'A light single-prop plane; jets later.', 'Spec only.'],
-  ['Bus and rail', 'The city bus is in the game (see Public transport). Trains and a proper rail line are in development.', 'Buses playable; trains not yet.'],
+  ['Bus and rail', 'The city bus is in the game (see Public transport). Metro trains run on the legacy city line but cannot be driven; a proper rail line is not built.', 'Bus drivable; trains scenery only.'],
 ];
 function roadmap(data) {
   const label = Object.fromEntries(data.vehicles.map(v => [v.id, v.label]));
@@ -20,11 +20,11 @@ function roadmap(data) {
   const row = (name, list) => { const total = list.reduce((n, [, w]) => n + w, 0); return h('tr', {}, h('th', {}, name), h('td', {}, list.map(([id, w]) => `${label[id] ?? id} ${Math.round(w / total * 100)}%`).join(', '))); };
   return [
     h('h2', {}, 'In the game now'),
-    h('p', {}, h('span', { class: 'pill good' }, 'playable'), ` Five cars and trucks you can enter and drive, plus a city bus you can ride. ${data.vehicles.map(v => v.label).join(', ')}. The Halden SUV is also the police car and, in cream paint, the ambulance; the Tolvan box truck is also the fire truck. Every one has opening doors, a bonnet and a boot or tailgate where it has them, damage and a physical driving model (specs further down).`),
+    h('p', {}, h('span', { class: 'pill good' }, 'playable'), ` Five cars and trucks you can enter and drive, plus a city bus you can ride and, on a bus shift, drive. ${data.vehicles.map(v => v.label).join(', ')}. The Halden SUV is also the police car and, in cream paint, the ambulance; the Tolvan box truck is also the fire truck. Every one has opening doors, a bonnet and a boot or tailgate where it has them, damage and a physical driving model (specs further down).`),
     h('p', {}, h('span', { class: 'pill warn' }, 'being removed'), ' The Aster Sedan, the current default player car and the most common traffic car, is being taken out of the game. The figures on this page describe the game as pinned for this site and will change when that lands.'),
     mix.traffic ? h('div', { class: 'panel' }, h('h3', {}, 'What the traffic is made of'), h('p', { class: 'muted small' }, 'Share of ambient cars by model, from the game\'s catalog. The default mix is used downtown and in the other districts; these districts have their own.'),
       h('div', { class: 'tablewrap' }, h('table', {}, h('tbody', {}, row('Default', mix.traffic), ...Object.entries(mix.district ?? {}).map(([k, v]) => row(DISTRICT_LABEL[k] ?? k, v)), mix.parking ? row('Parked at the kerb', mix.parking) : null)))) : null,
-    h('p', {}, h('a', { class: 'btn', href: 'transit.html' }, 'The city bus and routes'), h('span', { class: 'muted small' }, '  Trains: the early legacy city has a placeholder metro line; the real-scale city has no trains yet.')),
+    h('p', {}, h('a', { class: 'btn', href: 'transit.html' }, 'The city bus and routes'), h('span', { class: 'muted small' }, '  Trains: the legacy city has a metro line with three-car trainsets (BUS-2); the real-scale city has no trains yet. The bus shift now gives you the drivable 12 m city bus.')),
     h('h2', {}, 'Planned'),
     h('p', { class: 'muted' }, 'From the vehicle system direction (docs/VEHICLE_SYSTEM_DIRECTION_2026-12.md) and the M0 specification notes. This is a plan. Nothing in this table can be driven yet, and there is no named model list beyond the five cars above.'),
     h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['Class', 'Plan', 'Status'].map(t => h('th', {}, t)))),
