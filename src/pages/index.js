@@ -7,7 +7,7 @@ const cards = [
   ['animation-system.html', 'How animation works', 'The animator behind every character: state machine, masked layers, additives, IK and tiers, with live blend demos.'],
   ['animals.html', 'Animals', 'Cats and dogs driven by the fauna code of the game: flee, wander, trust and the clip each state plays.'],
   ['weapons.html', 'Weapons', '25 original weapon models with stats, a usage demo per weapon (draw, aim, fire, reload, swing, throw) and its animation set.'],
-  ['vehicles.html', 'Vehicles', 'Five drivable cars and trucks with specs, paint choices and opening doors, hood and tailgate.'],
+  ['vehicles.html', 'Vehicles', 'Four drivable cars and trucks with specs, paint choices and opening doors, hood and tailgate.'],
   ['transit.html', 'Public transport', 'The new 12 m city bus, stops, fares and routes, with the real-city network drawn on a map.'],
   ['people.html', 'People you can talk to', 'Press 7 to talk: choices, answers by mood and situation, rumours on the map, and the synthetic voice pack.'],
   ['business.html', 'Shops and robbery', 'How a shop hold-up plays today: aim, alarm, filling the bag, the cooldown, and what each business pays.'],

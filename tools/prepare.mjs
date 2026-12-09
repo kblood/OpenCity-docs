@@ -87,15 +87,15 @@ const round = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
   const source = readFileSync(R('src/game/vehicles/catalog.js'), 'utf8');
   const paints = /const PAINT = \[([^\]]+)\]/.exec(source)[1].match(/#[0-9a-f]{6}/gi);
   const labels = Object.fromEntries([...source.matchAll(/\[(\w+), \w+Seats, '([^']+)'\]/g)].map(m => [m[1], m[2]]));
-  const files = { aster: 'aster_sedan', vireo: 'vireo_coupe', mote: 'mote_hatch', halden: 'halden_suv', tolvan: 'tolvan_box' };
+  const files = { mote: 'mote_hatch', vireo: 'vireo_coupe', halden: 'halden_suv', tolvan: 'tolvan_box' };
   const roles = { halden_suv: 'Also the ambulance (Quay Medical, cream paint) and police SUV', tolvan_box: 'Also the fire truck (Slate Fire & Rescue, red paint)',
-    aster_sedan: 'Default player car; most civilian traffic' };
+    mote_hatch: 'Default player car; most civilian traffic' };
   const vehicles = Object.entries(files).map(([key, id]) => {
     const v = readJson(R('src/vendor/vehicles', `${id}.vehicle.json`));
     const d = v.dynamics ?? {};
     const peak = (d.torqueCurve ?? []).reduce((best, [rpm, nm]) => Math.max(best, nm * rpm * 2 * Math.PI / 60 / 1000), 0);
     const peakTorque = (d.torqueCurve ?? []).reduce((best, [, nm]) => Math.max(best, nm), 0);
-    const glb = id === 'aster_sedan' ? 'aster_sedan_low.glb' : `${id}_lod1.glb`;
+    const glb = `${id}_lod1.glb`;
     const lodStats = v.lodStats ?? {};
     return {
       id, label: labels[key] ?? id, role: roles[id] ?? 'Civilian traffic', model: glb,
@@ -112,7 +112,7 @@ const round = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
   const mix = { traffic: table('TRAFFIC'), district: table('DISTRICT_TRAFFIC'), parking: table('PARKING_WEIGHTS') };
   writeData('vehicles.json', { paints, vehicles, mix });
   for (const v of vehicles) copy(R('public/vehicle-assets', v.model), `models/vehicles/${v.model}`);
-  copy(R('public/vehicle-assets/aster_sedan.glb'), 'models/vehicles/aster_sedan.glb'); // the scenes car: full model with door clips
+  copy(R('public/vehicle-assets/mote_hatch.glb'), 'models/vehicles/mote_hatch.glb'); // the scenes car: full model with door clips
   log(`${vehicles.length} vehicles, ${paints.length} paints`);
 }
 

@@ -20,30 +20,28 @@ function roadmap(data) {
   const row = (name, list) => { const total = list.reduce((n, [, w]) => n + w, 0); return h('tr', {}, h('th', {}, name), h('td', {}, list.map(([id, w]) => `${label[id] ?? id} ${Math.round(w / total * 100)}%`).join(', '))); };
   return [
     h('h2', {}, 'In the game now'),
-    h('p', {}, h('span', { class: 'pill good' }, 'playable'), ` Five cars and trucks you can enter and drive, plus a city bus you can ride and, on a bus shift, drive. ${data.vehicles.map(v => v.label).join(', ')}. The Halden SUV is also the police car and, in cream paint, the ambulance; the Tolvan box truck is also the fire truck. Every one has opening doors, a bonnet and a boot or tailgate where it has them, damage and a physical driving model (specs further down).`),
-    h('p', {}, h('span', { class: 'pill warn' }, 'being removed'), ' The Aster Sedan, the current default player car and the most common traffic car, is being taken out of the game. The figures on this page describe the game as pinned for this site and will change when that lands.'),
+    h('p', {}, h('span', { class: 'pill good' }, 'playable'), ` Four cars and trucks you can enter and drive, plus a city bus you can ride and, on a bus shift, drive. ${data.vehicles.map(v => v.label).join(', ')}. The Halden SUV is also the police car and, in cream paint, the ambulance; the Tolvan box truck is also the fire truck. Every one has opening doors, a bonnet and a boot or tailgate where it has them, damage and a physical driving model (specs further down).`),
+    h('p', {}, h('span', { class: 'pill' }, 'removed'), ' The Aster Sedan, the earlier default car, has been taken out of the game. The Mote Hatch is the default player car now, and a saved game that had an Aster loads it as a Mote.'),
     mix.traffic ? h('div', { class: 'panel' }, h('h3', {}, 'What the traffic is made of'), h('p', { class: 'muted small' }, 'Share of ambient cars by model, from the game\'s catalog. The default mix is used downtown and in the other districts; these districts have their own.'),
       h('div', { class: 'tablewrap' }, h('table', {}, h('tbody', {}, row('Default', mix.traffic), ...Object.entries(mix.district ?? {}).map(([k, v]) => row(DISTRICT_LABEL[k] ?? k, v)), mix.parking ? row('Parked at the kerb', mix.parking) : null)))) : null,
     h('p', {}, h('a', { class: 'btn', href: 'transit.html' }, 'The city bus and routes'), h('span', { class: 'muted small' }, '  Trains: the legacy city has a metro line with three-car trainsets (BUS-2); the real-scale city has no trains yet. The bus shift now gives you the drivable 12 m city bus.')),
     h('h2', {}, 'Planned'),
-    h('p', { class: 'muted' }, 'From the vehicle system direction (docs/VEHICLE_SYSTEM_DIRECTION_2026-12.md) and the M0 specification notes. This is a plan. Nothing in this table can be driven yet, and there is no named model list beyond the five cars above.'),
+    h('p', { class: 'muted' }, 'From the vehicle system direction (docs/VEHICLE_SYSTEM_DIRECTION_2026-12.md) and the M0 specification notes. This is a plan. Nothing in this table can be driven yet, and there is no named model list beyond the four cars above.'),
     h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['Class', 'Plan', 'Status'].map(t => h('th', {}, t)))),
       h('tbody', {}, PLANNED.map(r => h('tr', {}, h('th', {}, r[0]), h('td', {}, r[1]), h('td', {}, h('span', { class: r[2].startsWith('Buses') ? 'pill warn' : 'pill' }, r[2]))))))),
     h('p', { class: 'muted small' }, 'Build order set by the project: a car hero vehicle first, then motorcycle and bicycle, then boat, then helicopter and plane. Damage that changes handling and a garage that stores any number of owned vehicles are requirements of the plan. Done so far: the M0 specification (schemas, validators and a parameter evaluator for eight classes: car, motorcycle, bicycle, boat, helicopter, plane, bus, rail) lives in GameSystems; it describes vehicles, it does not drive any.'),
     h('p', {}, h('a', { class: 'btn', href: 'docs.html#/VEHICLE_SYSTEM_DIRECTION_2026-12' }, 'Vehicle system direction'), ' ', h('a', { class: 'btn', href: 'docs.html#/M0_SPECS_NOTES' }, 'M0 specs notes'), ' ', h('a', { class: 'btn', href: 'docs.html#/milestones/0.3' }, 'Milestone 0.3')),
-    h('h2', {}, 'The five cars in detail'),
+    h('h2', {}, 'The four cars in detail'),
   ];
 }
 
 try {
   const data = await getJSON('vehicles.json');
-  // AST-0 is removing the Aster Sedan from the game; drop this line (and the model) once the pin is past that merge
-  for (const v of data.vehicles) if (v.id === 'aster_sedan') v.label += ' (being removed)';
   const { vehicles, paints } = data;
   app.replaceChildren(
     h('h1', {}, 'Vehicles'),
     h('p', { class: 'lede' }, `${vehicles.length} original, drivable vehicle models with a tintable paint material, opening doors, hood and tailgate, and a physical driving model. Specs come straight from each model's vehicle.json.`),
-    h('p', { class: 'muted small' }, 'The viewer loads the lower level of detail the game uses at mid range (LOD1; the Aster uses its low model) to keep this page light. The in-game close-up models have up to 155,000 triangles.'),
+    h('p', { class: 'muted small' }, 'The viewer loads the lower level of detail the game uses at mid range (LOD1) to keep this page light. The in-game close-up models have up to 155,000 triangles.'),
     ...roadmap(data),
     h('div', { class: 'panel' }, h('h3', {}, 'Paint, glass and crash marks (M1-E)'),
       h('p', {}, 'Cars in the city now draw with a vehicle-materials kit (GameSystems, MIT; all shader and JavaScript, no new texture or model files). It covers paint finishes (solid, metallic, pearl, satin, matte, chrome and wrap, each with a clear coat), metal and chrome, glass that cracks the way laminated, tempered or acrylic glass really breaks, lamp lenses, and crash marks. A per-car wear field holds scrapes, gashes, primer and bare metal, and they follow the dent. Windscreens mirror the sky colour, so at night they go as dark as the sky instead of reading as a white panel. Add ?carMaterials=off to the address to see the cars as before.'),

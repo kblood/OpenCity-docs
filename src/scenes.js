@@ -1,5 +1,5 @@
 // Scripted multi-actor scenes: the game's own car-action code (src/game/vehicles/car-actions.js, car-scenes.js, car-entry.js)
-// driving two CharacterCreator people and the Aster sedan on a flat street piece. Nothing here re-implements the
+// driving two CharacterCreator people and the Mote hatchback on a flat street piece. Nothing here re-implements the
 // animation: the thief, the victim and the door all come from createNpcCarjack / createOccupantExit / the 'enter' clip.
 // The site only supplies what the game's world normally does: a car transform, the door nodes and a pedestrian walk.
 import { ccCharacters } from '@repo/src/vendor/extensions/character-cc/index.js';
@@ -7,13 +7,13 @@ import { PLAYER_PRESETS } from '@repo/src/game/people/appearance.js';
 import { anchorSeat, createPuppetPool, ROLE_CLIPS, roleOf } from '@repo/src/game/vehicles/car-actions.js';
 import { createNpcCarjack, createOccupantExit } from '@repo/src/game/vehicles/car-scenes.js';
 import { ENTER_SPEED, toWorld } from '@repo/src/game/vehicles/car-entry.js';
-import anchorDoc from '@repo/src/vendor/vehicles/aster_sedan.anchors.json';
+import anchorDoc from '@repo/src/vendor/vehicles/mote_hatch.anchors.json';
 import { createViewer, loadGLB } from './viewer.js';
 import { $, h, url } from './common.js';
 
 const VICTIM_NUDGE = 0.35; // metres, along the car's travel axis
 const THIEF_BACK = 0.5;    // metres, outward from the car side along the door normal
-const MODEL = 'aster_sedan';
+const MODEL = 'mote_hatch';
 const CAR_START = [-1.8, 0, 0];
 const P = [0, 0, 0], Q = [0, 0, 0, 1];
 const doorAngles = Object.fromEntries(Object.values(anchorDoc.seats).map(s => [s.door, s.openAngle]));
@@ -97,7 +97,7 @@ export async function mountScenes(host, { onReady } = {}) {
   buildWorld(THREE, scene);
   controls.maxPolarAngle = Math.PI * 0.49;
 
-  // ---- the car: the full Aster model, door nodes swung by the clip's door fraction, wheels spun by distance
+  // ---- the car: the full Mote model, door nodes swung by the clip's door fraction, wheels spun by distance
   const gltf = await loadGLB(url(`models/vehicles/${MODEL}.glb`));
   const carRoot = gltf.scene;
   carRoot.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
