@@ -28,7 +28,7 @@ header.site .wrap { display: flex; align-items: center; gap: 10px; min-height: 5
 .brand { font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .brand b { color: var(--accent); }
 .brand:hover { text-decoration: none; }
-nav.main { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+nav.main { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; margin-left: auto; }
 nav.main::-webkit-scrollbar { display: none; }
 nav.main a { color: var(--muted); padding: 7px 11px; border-radius: 8px; white-space: nowrap; font-size: .93rem; }
 nav.main a:hover { color: var(--text); background: var(--surface); text-decoration: none; }

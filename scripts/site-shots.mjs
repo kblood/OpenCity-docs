@@ -42,7 +42,7 @@ if (dir) {
 if (!base) throw new Error('give --base=<url> or --dir=<dist-site>');
 if (!base.endsWith('/')) base += '/';
 
-const VIEWPORTS = [['desktop', { width: 1440, height: 900, deviceScaleFactor: 1 }], ['phone', { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]];
+const VIEWPORTS = [['desktop', { width: 1440, height: 900, deviceScaleFactor: 1 }], ['laptop', { width: 1280, height: 800, deviceScaleFactor: 1 }], ['phone', { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]];
 const PAGES = ['index', 'animations', 'animation-system', 'animals', 'weapons', 'vehicles', 'transit', 'business', 'people', 'radio', 'city', 'docs', 'systems', 'credits'];
 const problems = [], report = [];
 
@@ -67,6 +67,11 @@ try {
     const overflow = async () => {
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (wide > 2) note('layout', `horizontal overflow of ${wide}px`);
+      // every navigation link must be inside the viewport (the nav wraps rather than clips or scrolls)
+      const hidden = await page.evaluate(() => [...document.querySelectorAll('nav.main a')].filter(a => { const r = a.getBoundingClientRect(); return r.left < -0.5 || r.right > innerWidth + 0.5 || r.width === 0 || r.top < -0.5; }).map(a => a.textContent));
+      if (hidden.length) note('nav', `links outside the viewport: ${hidden.join(', ')}`);
+      const count = await page.evaluate(() => document.querySelectorAll('nav.main a').length);
+      if (count < 14) note('nav', `only ${count} navigation links`);
     };
     for (const name of PAGES) {
       if (only.length && !only.includes(name)) continue;
@@ -209,6 +214,14 @@ try {
           const broken = await page.evaluate(() => [...document.images].filter(i => !i.naturalWidth).map(i => i.getAttribute('src')));
           if (broken.length) note('image', `not loaded: ${broken.join(', ')}`);
           if (['transit', 'business', 'people', 'city', 'vehicles'].includes(name)) { await delay(600); await page.screenshot({ path: join(out, `${vpName}-${name}-full.png`), fullPage: true }); report.push(`${vpName}-${name}-full.png`); }
+          // canvases and the 3D viewer are shot as plain viewport captures (a full-page capture can blank a WebGL canvas)
+          for (const [sel, label] of name === 'city' ? [['#map', 'map'], ['#rmap', 'rmap']] : name === 'vehicles' ? [['#vp', 'viewer']] : name === 'transit' ? [['#tmap', 'map']] : []) {
+            await page.evaluate(q => document.querySelector(q)?.scrollIntoView({ block: 'center' }), sel);
+            await delay(1500);
+            await page.screenshot({ path: join(out, `${vpName}-${name}-${label}.png`) }); report.push(`${vpName}-${name}-${label}.png`);
+            const blank = await page.evaluate(q => { const c = document.querySelector(q); if (!c) return 'missing'; const r = c.getBoundingClientRect(); return r.width < 50 || r.height < 50 ? 'tiny' : ''; }, sel);
+            if (blank) note('canvas', `${sel} is ${blank}`);
+          }
           await overflow();
         }
       } catch (error) { note('script', `${name}: ${error.message}`); try { await shot(`${name}-FAILED`); } catch { /* page gone */ } }
