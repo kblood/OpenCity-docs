@@ -9,6 +9,7 @@ const cards = [
   ['weapons.html', 'Weapons', '25 original weapon models with stats, a usage demo per weapon (draw, aim, fire, reload, swing, throw) and its animation set.'],
   ['vehicles.html', 'Vehicles', 'Five drivable cars and trucks with specs, paint choices and opening doors, hood and tailgate.'],
   ['transit.html', 'Public transport', 'The new 12 m city bus, stops, fares and routes, with the real-city network drawn on a map.'],
+  ['people.html', 'People you can talk to', 'Press 7 to talk: choices, answers by mood and situation, rumours on the map, and the synthetic voice pack.'],
   ['business.html', 'Shops and robbery', 'How a shop hold-up plays today: aim, alarm, filling the bag, the cooldown, and what each business pays.'],
   ['radio.html', 'Radio', 'A working car radio: tune the dial, hear the real programme, crossfades and breaks, with the licence of every track.'],
   ['city.html', 'City design', 'A top-down map from the game\'s own generator, plus the real-scale plan compared with today.'],
@@ -38,6 +39,7 @@ try {
     h('div', { class: 'cols' },
       h('div', { class: 'panel' }, h('h3', {}, 'Four quality tiers'), h('p', {}, 'MINIMAL, LOW, MEDIUM and HIGH switch at runtime: draw distance, shadows, facade detail and pixel ratio. Systems cost close to nothing when idle.'), h('a', { href: 'docs.html#/architecture/quality-tiers' }, 'Quality tiers')),
       h('div', { class: 'panel' }, h('h3', {}, 'Reusable kits'), h('p', {}, `${sys.extensions.length} GameSystems kits (vehicles, weapons, avatar, water, weather, transit, far-field...) are vendored and pinned by hash; the game is the glue.`), h('a', { href: 'systems.html' }, 'Systems and kits')),
-      h('div', { class: 'panel' }, h('h3', {}, 'A GPU test farm'), h('p', {}, 'Every visual change is verified on real GPUs, spread over the machines on the LAN, by driving the game with real input.'), h('a', { href: 'docs.html#/architecture/gpu-farm' }, 'GPU farm'))));
+      h('div', { class: 'panel' }, h('h3', {}, 'A GPU test farm'), h('p', {}, 'Every visual change is verified on real GPUs, spread over the machines on the LAN, by driving the game with real input. Jobs also run the Unity player (OpenCityUnity) and a Lenovo integrated-GPU runner serves as a LOW reference.'), h('a', { href: 'docs.html#/architecture/gpu-farm' }, 'GPU farm')),
+      h('div', { class: 'panel' }, h('h3', {}, 'Performance, honestly'), h('p', {}, 'The L1-perf2 pass cut the CPU cost of car and character rigs (a matrix cache, held rigs, hidden nodes skipped). Against the master it started from it gains 15 percent more renders in 30 s on HIGH, 3 percent on MEDIUM and 18 percent on LOW. Its target, no more than 15 percent below the older 63b5ca2 baseline, was not met: it is still 23 percent below on HIGH and 42 to 43 percent below on MEDIUM and LOW. Most of the gap is GPU and draw-count growth since then (car models, far field, water), not rig cost. A blind A/B found no visible difference.'))));
   ready();
 } catch (error) { fail(error, app); }
