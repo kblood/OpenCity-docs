@@ -393,14 +393,17 @@ log(`${unique.length} documents`);
   const animals = readJson(R('public/animal-assets/manifest.json'));
   groups.push({ id: 'animals', title: 'Cats and dogs', summary: 'Baked from creature-kit (MIT code); the generated animals are CC0-1.0. No third-party meshes or scans.',
     licences: countBy(animals.individuals, a => a.licence), rows: animals.individuals.map(a => ({ file: a.file, kind: a.kind, licence: a.licence, author: 'creature-kit (procedural)', source: a.reference })) });
+  const voiceDir = R('public/audio/voices');
+  const voicePack = readdirSync(voiceDir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => ({ id: d.name, lines: readdirSync(join(voiceDir, d.name), { recursive: true }).filter(f => /\.(ogg|opus|mp3|wav)$/.test(f)).length })).sort((a, b) => a.id.localeCompare(b.id));
+  const voiceTotal = voicePack.reduce((n, v) => n + v.lines, 0);
+  writeData('people.json', { voices: voicePack, lines: voiceTotal });
+  groups.push({ id: 'voices', title: 'NPC voice pack', summary: 'Synthetic speech from Kokoro-82M by hexgrad (Apache-2.0 weights and stock voice styles) run through kokoro-onnx (MIT). No real person was cloned. The line text is original; the generated audio is CC0-1.0 (see public/audio/voices/LICENSE.txt in the game repository).',
+    licences: { 'CC0-1.0': voiceTotal }, url: 'https://huggingface.co/hexgrad/Kokoro-82M', rows: voicePack.map(v => ({ file: `audio/voices/${v.id}/ (${v.lines} lines)`, kind: 'voice', licence: 'CC0-1.0 audio; Apache-2.0 model', author: 'Kokoro-82M (hexgrad)', source: 'tools/voices/generate.py' })) });
   const facade = readJson(R('public/facade-assets/licences.json'));
   groups.push({ id: 'facades', title: 'Building facade materials', summary: facade.note, licences: countBy(facade.files, f => f.licence),
     rows: facade.files.map(f => ({ file: f.file, kind: f.kind, licence: f.licence, author: f.author, source: (f.sources ?? []).slice(0, 2).join(', ') })) });
   groups.push({ id: 'trees', title: 'Street trees', summary: 'Oak and conifer LOD1 models. Branch and leaf geometry generated with EZ-Tree (MIT, Copyright (c) 2024 Daniel Greenheck); bark and foliage textures are original to this project. The EZ-Tree notice ships with the files.',
     licences: { MIT: 2 }, url: 'https://github.com/dgreenheck/ez-tree', rows: ['oak-lod1.glb', 'conifer-lod1.glb'].map(f => ({ file: f, kind: 'tree', licence: 'MIT', author: 'EZ-Tree (Daniel Greenheck); atlas forest family', source: 'https://github.com/dgreenheck/ez-tree' })) });
-  const voices = readJson(R('public/audio/voices/manifest.json'));
-  groups.push({ id: 'voices', title: 'Ambient voice lines (placeholder)', summary: 'Procedural vowel babble, not speech; the caption texts are original. Not shown on the site.',
-    licences: { [voices.license]: voices.voices.length }, rows: [] });
   const assetLic = readJson(R('public/avatar-assets/asset_licenses.json'));
   writeData('credits.json', { groups, avatarAssets: { count: assetLic.length, licences: countBy(assetLic, a => a.license) },
     code: 'OpenCity and GameSystems code: MIT. CharacterCreator: MIT snapshot (see LICENSE-NOTES).' });
