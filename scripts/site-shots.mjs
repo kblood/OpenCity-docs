@@ -68,6 +68,7 @@ try {
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (wide > 2) note('layout', `horizontal overflow of ${wide}px`);
       // every navigation link must be inside the viewport (the nav wraps rather than clips or scrolls)
+      await page.evaluate(() => window.scrollTo(0, 0));
       const hidden = await page.evaluate(() => [...document.querySelectorAll('nav.main a')].filter(a => { const r = a.getBoundingClientRect(); return r.left < -0.5 || r.right > innerWidth + 0.5 || r.width === 0 || r.top < -0.5; }).map(a => a.textContent));
       if (hidden.length) note('nav', `links outside the viewport: ${hidden.join(', ')}`);
       const count = await page.evaluate(() => document.querySelectorAll('nav.main a').length);
