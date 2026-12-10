@@ -227,9 +227,11 @@ try {
             // every car in the picker gets its own viewer shot
             const count = await page.evaluate(() => document.querySelectorAll('#picker button').length);
             for (let i = 0; i < count; i++) {
-              const label = await page.evaluate(n => { const b = document.querySelectorAll('#picker button')[n]; b.click(); b.scrollIntoView({ block: 'start' }); return b.firstChild.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-'); }, i);
+              const label = await page.evaluate(n => { const b = document.querySelectorAll('#picker button')[n]; b.click(); return b.firstChild.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-'); }, i);
               await page.evaluate(() => document.querySelector('#vp')?.scrollIntoView({ block: 'center' }));
               await delay(3000);
+              await page.evaluate(() => document.querySelector('#vp')?.scrollIntoView({ block: 'center' }));
+              await delay(500);
               await page.screenshot({ path: join(out, `${vpName}-vehicles-car-${label}.png`) }); report.push(`${vpName}-vehicles-car-${label}.png`);
             }
           }
