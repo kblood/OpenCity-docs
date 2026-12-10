@@ -87,9 +87,9 @@ const round = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
   const source = readFileSync(R('src/game/vehicles/catalog.js'), 'utf8');
   const paints = /const PAINT = \[([^\]]+)\]/.exec(source)[1].match(/#[0-9a-f]{6}/gi);
   const labels = Object.fromEntries([...source.matchAll(/\[(\w+), \w+Seats, '([^']+)'\]/g)].map(m => [m[1], m[2]]));
-  const files = { mote: 'mote_hatch', vireo: 'vireo_coupe', halden: 'halden_suv', tolvan: 'tolvan_box', linden: 'linden_saloon' };
+  const files = { mote: 'mote_hatch', vireo: 'vireo_coupe', halden: 'halden_suv', tolvan: 'tolvan_box', linden: 'linden_saloon', skarv: 'skarv_gt' };
   const roles = { halden_suv: 'Also the ambulance (Quay Medical, cream paint) and police SUV', tolvan_box: 'Also the fire truck (Slate Fire & Rescue, red paint)',
-    mote_hatch: 'Default player car; most civilian traffic', linden_saloon: 'Luxury saloon: downtown, the park and rich districts, parked cars, crime bosses' };
+    mote_hatch: 'Default player car; most civilian traffic', linden_saloon: 'Luxury saloon: downtown, the park and rich districts, parked cars, crime bosses', skarv_gt: 'Mid-engine sports coupe: rare in traffic, parked in the wealthy districts' };
   const vehicles = Object.entries(files).map(([key, id]) => {
     const v = readJson(R('src/vendor/vehicles', `${id}.vehicle.json`));
     const d = v.dynamics ?? {};
