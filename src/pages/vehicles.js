@@ -4,7 +4,7 @@ import { createViewer, loadGLB, disposeObject } from '../viewer.js';
 chrome('vehicles');
 const app = $('#app');
 
-const DISTRICT_LABEL = { suburbs: 'Suburbs', docks: 'Docks', industrial: 'Industrial', park: 'Park', highway: 'Highway' };
+const DISTRICT_LABEL = { downtown: 'Downtown (Ledger Heights)', suburbs: 'Suburbs', docks: 'Docks', industrial: 'Industrial', park: 'Park', highway: 'Highway' };
 const PLANNED = [
   ['Cars', 'Four platforms: P1 compact, P2 midsize, P3 body-on-frame, P4 truck (the Tolvan box truck is the first P4). New car bodies cut into real parts (doors, bonnet, glass panes, lamps, wheels with brakes).', 'A new car body (A8) and new paint, metal and glass materials (M1-E, in progress for 0.3) come first.'],
   ['Motorcycles', 'Sport, cruiser and dirt, with lean, rider poses and their own dynamics.', 'Spec only.'],
@@ -35,7 +35,7 @@ function roadmap(data) {
       h('p', {}, h('span', { class: 'pill good' }, 'look approved'), ' The owner approved the look of the P1 sedan on 2026-12-09, so the method used to build it (a Blender car kit, carkit) is now the way new bodies are made. The model is an engine-neutral glTF export with three levels of detail (about 100k, 45k and 8k triangles), cut panels, hinged doors, bonnet and boot lid, and named lamp and trim slots that the paint and glass materials read. The kit also gained optional boot-lid tail lamps and a lamp set for the far-away impostor.'),
       h('p', { class: 'muted small' }, 'It is not in the game yet: nothing spawns the P1 sedan, and you cannot drive it. Putting it into the city is the next vehicle step, after the Planned table below. Source: docs/M0_SURFACING_NOTES.md.')),
     h('h2', {}, 'Planned'),
-    h('p', { class: 'muted' }, 'From the vehicle system direction (docs/VEHICLE_SYSTEM_DIRECTION_2026-12.md) and the M0 specification notes. This is a plan. Nothing in this table can be driven yet, and there is no named model list beyond the four cars above.'),
+    h('p', { class: 'muted' }, 'From the vehicle system direction (docs/VEHICLE_SYSTEM_DIRECTION_2026-12.md) and the M0 specification notes. This is a plan. Nothing in this table can be driven yet, and there is no named model list beyond the five cars above.'),
     h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['Class', 'Plan', 'Status'].map(t => h('th', {}, t)))),
       h('tbody', {}, PLANNED.map(r => h('tr', {}, h('th', {}, r[0]), h('td', {}, r[1]), h('td', {}, h('span', { class: r[2].startsWith('Buses') ? 'pill warn' : 'pill' }, r[2]))))))),
     h('p', { class: 'muted small' }, 'Build order set by the project: a car hero vehicle first, then motorcycle and bicycle, then boat, then helicopter and plane. Damage that changes handling and a garage that stores any number of owned vehicles are requirements of the plan. Done so far: the M0 specification (schemas, validators and a parameter evaluator for eight classes: car, motorcycle, bicycle, boat, helicopter, plane, bus, rail) lives in GameSystems; it describes vehicles, it does not drive any.'),
