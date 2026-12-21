@@ -32,6 +32,7 @@ try {
     h('p', { class: 'lede' }, `Shops in OpenCity are real businesses: opening hours, stock, prices, staff, customers and a till with cash in it. The rules live in the GameSystems business kit; the game gives them a body (clerks, doors, prompts, police response). This page describes how a hold-up plays on OpenCity master as it is pinned for this site, including the stick-up redesign (R7-8b). ${data.total} business types exist; ${data.types.length} can be robbed.`),
     h('h2', {}, 'How a hold-up works'),
     h('div', { html: diagram() }),
+    h('p', { class: 'muted small' }, 'At the walk-in market there is now one clerk, one bag and one police report. Before, the older kiosk hold-up ran at the same till as well.'),
     h('div', { class: 'cols' },
       h('div', { class: 'panel' }, h('h3', {}, 'The steps'), h('ol', {},
         h('li', {}, h('b', {}, 'Aim.'), ' Go into aim mode on foot with the clerk within 9 m, in line of sight and under your crosshair (within about 7 degrees) for about a third of a second. A glance across the clerk while raising the weapon no longer starts it by accident.'),
