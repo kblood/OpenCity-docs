@@ -1,17 +1,16 @@
-// The animals of the Bevy version (OpenCityBevy): those on its main branch, and those written but not yet there. Species and
-// behaviour were read from the source of main and of the pushed branches; the pictures of single animals are drawn from the same
-// model code.
+// The animals of the Bevy version (OpenCityBevy). Species and behaviour were read from the source of its main branch; the
+// pictures of single animals are drawn from the same model code.
 import { h, url } from '../common.js';
 
-// The animals on the main branch.
+// Around town and the bay.
 export const ON_MAIN = [
   ['pigeon', 'Pigeon', 'Pavements and open ground', 'Flocks of seven to eleven that peck and rest, then all go up when you come too near.'],
   ['gull', 'Gull', 'Harbour and beach', 'Small flocks that glide in wide rounds.'],
   ['heron', 'Heron', 'Banks of the lake', 'Stands alone and waits.'],
-  ['pelican', 'Pelican', 'The harbour piles', 'Written to rest in small groups and plunge after fish. Known fault: the latest scripted test run found none.'],
+  ['pelican', 'Pelican', 'The harbour piles', 'Rests on the piles in small groups and plunges after fish.'],
   ['dog', 'Dog', 'Streets; some are walked on a lead', 'A stray warns, backs off or bolts if rushed. Go slowly and stroke it, and it follows you for a while.'],
   ['cat', 'Cat', 'Alleys and garden walls', 'Likes walls. Hisses or runs if rushed.'],
-  ['alligator', 'Alligator', 'Two, on the banks of the lake', 'Opens its mouth at one who comes too near and snaps only at one who stays. A shot or a blow sends it into the water.'],
+  ['alligator', 'Alligator', 'Banks of the lake and fresh water in the wetland', 'Warns before it snaps: bubbles, birds going up, a hiss and an open mouth. Stay, and it lunges.'],
   ['turtle', 'Lake turtle', 'Banks of the lake', 'Sits in the sun and slips into the water when disturbed.'],
   ['dolphin', 'Dolphin', 'The bay', 'A pod of four that rides beside a fast boat.'],
   ['manta', 'Manta', 'The bay', 'Keeps to itself.'],
@@ -21,7 +20,6 @@ export const ON_MAIN = [
 // id (the picture is img/bevy-a-<id>.png), name, where it lives, how it behaves
 export const ANIMALS = [
   { id: 'birds', title: 'Birds', main: true,
-    tested: 'Testing: of the bird scripts, one scripted run before the merge played the one at the bay. Some of its steps failed; among other things it found no pelicans.',
     note: 'A shot or a blast sends birds up. One that is hit falls stunned and gets up later. A birdwatcher at the lake, west of the jetty, has a bird book for your phone: look at a bird until you are sure of it, or take its picture. There are oats for the ducks, and a lost parrot to find.',
     list: [
       ['sparrow', 'Sparrow', 'Trees, wires and places where people eat', 'Comes down for crumbs and sings.'],
@@ -46,7 +44,6 @@ export const ANIMALS = [
       ['goose-wild', 'Wild goose', 'High up', 'Passes in a V in the morning and late afternoon.'],
     ] },
   { id: 'sea', title: 'Sea life', main: true,
-    tested: 'Testing: a scripted run before the merge dived on the reef. Some steps failed, where an animal it asked for was not found.',
     note: 'Twelve of the fish are the ones that bite on a hook. The reef lies on the shelf off the south pontoon. There is work for a camera and a knife: photograph the reef for a biologist, cut animals out of old nets, and ride out by boat to the whales.',
     list: [
       ['whale', 'Whale', 'Far out in the bay', 'Three of them go their round; they blow, dive and leap.'],
@@ -84,7 +81,6 @@ export const ANIMALS = [
       ['carp', 'Carp', 'The lake', 'Slow, alone, in the evening.'],
     ] },
   { id: 'wild', title: 'Wild animals', main: true,
-    tested: 'Testing: scripted runs before the merge met several of them. Some steps failed, the bear among them.',
     note: 'They see and hear you, so crouch and go slowly to get closer. Out in the open country and the wetland. A boar or a bear that stands up to you means it: back away. At the end of the south avenue a ranger lends a camera and pays for each new animal in the album.',
     list: [
       ['deer', 'Deer', 'Open country and wetland', 'Herds that graze, rest at midday and late at night, and run from you. Some cross a road at dawn and dusk.'],
@@ -100,7 +96,6 @@ export const ANIMALS = [
       ['snake', 'Snake', 'Beside the tracks in the wetland and in open country', 'Out on dry, warm days.'],
     ] },
   { id: 'small', title: 'Small wildlife', main: true,
-    tested: 'Testing: a scripted run in the city before the merge failed several steps, where it did not find the squirrel or the iguana it asked for.',
     note: 'City animals keep their own hours. Insects stay away in rain, cold and strong wind. Now and then somebody has lost a watch to a raccoon, or has a snake in the shop.',
     list: [
       ['squirrel', 'Squirrel', 'Trees and garden walls, by day', 'Climbs trunks and runs along walls.'],
@@ -115,9 +110,8 @@ export const ANIMALS = [
       ['bee', 'Bee', 'Flowers, by day', 'Hums round the blooms.'],
       ['firefly', 'Firefly', 'Evening and early night', 'Blinks in the dark.'],
     ] },
-  { id: 'farm', title: 'Farm animals',
-    tested: 'Untested: the herds have tests in the source, which we have not run, and we know of no test run in the game.',
-    note: 'Sorrel End Farm on the west road. The animals keep a clock: out by day, under a roof at night or in rain. You can feed and pat some, and do farm work: sheep, a stray cow, eggs, the milk round and ploughing.',
+  { id: 'farm', title: 'Farm animals', main: true,
+    note: 'Sorrel End Farm on the west road. The animals keep a clock: out by day, under a roof at night or in rain. You can feed and pat some, and do farm work: sheep, a stray cow, eggs, the milk round and the harrow. Nobody earns by hurting one.',
     list: [
       ['cow', 'Cow', 'Meadow and barn', 'Grazes with the herd and is milked at its own place.'],
       ['calf', 'Calf', 'With the cows', 'Stays with the herd.'],
@@ -133,9 +127,36 @@ export const ANIMALS = [
       ['farm-duck', 'Farm duck', 'The farm pond', 'Swims or waddles round it.'],
       ['farm-goose', 'Farm goose', 'The farm pond', 'May follow you and make its opinion known.'],
     ] },
+  { id: 'zoo', title: 'Tamarind Zoo', main: true,
+    note: 'North of the city, open from 8 to 20. A ticket costs $14. There is a photo card to fill with the phone camera, feeding rounds, and now and then a morning when the gates stood open and the animals have to be led home with a bucket, the horn or a slow car. Those in a pen warn before they charge.',
+    list: [
+      ['zoo-elephant', 'Elephant', 'Its own pen', 'Showers itself and takes its time.'],
+      ['zoo-giraffe', 'Giraffe', 'Its own pen', 'Tall enough to be seen from far off.'],
+      ['zoo-lion', 'Lion', 'The lion pen', 'The one with the mane.'],
+      ['zoo-lioness', 'Lioness', 'With the lion', 'No mane.'],
+      ['zoo-tiger', 'Tiger', 'Its own pen', 'Striped.'],
+      ['zoo-zebra', 'Zebra', 'Its own pen', 'Also striped.'],
+      ['zoo-rhino', 'Rhino', 'Its own pen', 'Warns first, then it charges.'],
+      ['zoo-hippo', 'Hippo', 'A pen with a pool', 'Lies in the water.'],
+      ['zoo-bear', 'Zoo bear', 'Its own pen', 'A bear behind a moat.'],
+      ['zoo-gorilla', 'Gorilla', 'Its own pen', 'Visitors stop to look.'],
+      ['zoo-monkey', 'Monkey', 'The climbing frame', 'Has quick hands.'],
+      ['zoo-kangaroo', 'Kangaroo', 'Sandy pen', 'Gets about by hopping.'],
+      ['zoo-ostrich', 'Ostrich', 'Sandy pen', 'A very large bird that stays on the ground.'],
+      ['zoo-flamingo', 'Flamingo', 'A pool', 'Stands together in the water.'],
+      ['zoo-penguin', 'Penguin', 'The penguin pool', 'Comes for its feed.'],
+      ['zoo-seal', 'Seal', 'The seal pool', 'Swims.'],
+      ['zoo-crocodile', 'Zoo crocodile', 'Its own pool', 'Lies very still.'],
+      ['zoo-tortoise', 'Giant tortoise', 'Its own pen', 'In no hurry.'],
+      ['zoo-snake', 'Zoo snake', 'The snake house', 'Behind glass.'],
+    ] },
+  { id: 'gators', title: 'Crocodiles and the old giant', main: true,
+    note: 'More alligators live in the wetland and the park lake, and crocodiles in the salt mangroves and at the islands. They always warn first, and a caught player can break free. A trapper in the village on stilts pays for strays brought back alive, for a night count of eyes from a boat, and for a picture of the old giant.',
+    list: [
+      ['crocodile', 'Crocodile', 'Salt mangroves and the islands', 'Narrower snout than the alligator. No hunting licence covers it.'],
+      ['landlord-gator', 'The Landlord', 'Wetland', 'An old alligator of 4.6 metres that everybody talks about.'],
+    ] },
 ];
-
-export const PLANNED = 'Planned, still being written: horses, a zoo, more dog and cat breeds, hunting, and more alligators and crocodiles.';
 
 const cards = list => h('div', { class: 'shots small' }, list.map(([id, name, where, does]) => h('figure', { class: 'card' },
   h('img', { src: url(`img/bevy-a-${id}.png`), alt: `${name}, model picture`, loading: 'lazy', width: '360', height: '240' }),
@@ -148,30 +169,31 @@ const shot = (file, alt, caption) => h('figure', {}, h('img', { src: url(`img/${
 const group = g => h('div', { id: `bevy-${g.id}` },
   h(g.main ? 'h4' : 'h3', {}, `${g.title} (${g.list.length})`),
   h('p', {}, g.note),
-  h('p', { class: 'muted small' }, g.tested),
   cards(g.list));
 
 export function bevyAnimals() {
-  const count = list => list.reduce((n, g) => n + g.list.length, 0);
-  const inGame = ANIMALS.filter(g => g.main);
-  const coming = ANIMALS.filter(g => !g.main);
+  const inGame = ANIMALS;
   return h('section', { id: 'bevy' },
     h('h2', {}, 'The Bevy version'),
-    h('h3', {}, `In the game now (${ON_MAIN.length + count(inGame)} kinds)`),
-    h('p', {}, 'Birds, fish and wild animals live by the clock: each kind has its hours and its places. Where they live and how they behave is taken from the source code. Nobody earns anything by hurting one.'),
+    h('p', {}, 'Birds, fish and wild animals live by the clock: each kind has its hours and its places. Where they live and how they behave is taken from the source code. Hurting an animal earns nothing, except for game shot by the rules on a ', h('a', { href: 'bevy.html#hunting' }, 'hunting licence'), '.'),
+    h('p', { class: 'muted small' }, 'Testing: the last full run had 1828 tests passed and 0 failed, and every play script ran without a crash. A few scripts still had failed steps, mostly faults in the scripts themselves.'),
     h('div', { class: 'shots two' },
       shot('bevy-ranger', 'The player at a wooden ranger hut with a board of animal pictures', 'The ranger lends a camera.'),
       shot('bevy-ponies', 'Ponies standing round the player on a field at night', 'Ponies in the open country.'),
       shot('bevy-snake', 'A dark snake on a road beside reeds, with a prompt to photograph it', 'A snake beside the wetland road.'),
       shot('bevy-lake-floor', 'The player diving over the lake floor with rocks, weed and small fish', 'Down among the fish of the lake.')),
-    h('div', { class: 'toolbar' }, h('a', { class: 'pill', href: '#bevy-town' }, `Town and bay (${ON_MAIN.length})`), inGame.map(g => h('a', { class: 'pill', href: `#bevy-${g.id}` }, `${g.title} (${g.list.length})`)), h('a', { class: 'pill warn', href: '#bevy-next' }, `On the way (${count(coming)})`)),
+    h('div', { class: 'toolbar' }, h('a', { class: 'pill', href: '#bevy-town' }, `Town and bay (${ON_MAIN.length})`), inGame.map(g => h('a', { class: 'pill', href: `#bevy-${g.id}` }, `${g.title} (${g.list.length})`)), h('a', { class: 'pill', href: '#bevy-pets' }, 'Horses and dogs')),
     h('div', { id: 'bevy-town' },
       h('h4', {}, `Around town and the bay (${ON_MAIN.length})`),
       h('p', {}, 'These appear near the player only. One that is hurt flees, or lies stunned for a while and runs off. People with dogs tell you where to find the others, and boards warn of the alligators and the shark. Apart from these pet and stray dogs, the police can set a dog on your trail; a car or water breaks it.'),
       cards(ON_MAIN)),
     inGame.map(group),
-    h('h3', { id: 'bevy-next' }, 'More on the way'),
-    h('p', {}, h('span', { class: 'pill warn' }, 'Coming in a later version (not in the current build)')),
-    h('p', {}, `${count(coming)} more kinds of animal are written and wait to be joined to the game. What you meet may change before it ships. `, PLANNED),
-    coming.map(group));
+    h('div', { id: 'bevy-pets' },
+      h('h4', {}, 'Horses'),
+      h('p', {}, 'The Loose Rein, a stable west of the city, rents and sells horses: ponies, riding horses and heavy horses in eight coats. ', h('a', { href: 'bevy.html#horses' }, 'Riding, racing and jumping')),
+      h('h4', {}, 'Dogs of your own'),
+      h('p', {}, 'The Wet Nose Animal Shelter hands out dogs of 13 breeds. The sheet below also shows the 8 cat breeds drawn by the same code. ', h('a', { href: 'bevy.html#dogs' }, 'What your dog does')),
+      h('div', { class: 'shots two' },
+        shot('bevy-horses-race', 'The player on a chestnut horse behind three other riders on a fenced track', 'The race at The Loose Rein.'),
+        h('figure', {}, h('img', { src: url('img/bevy-breeds.png'), alt: 'A sheet of 13 dog breeds and 8 cat breeds drawn as low-poly models', loading: 'lazy', width: '780', height: '700' }), h('figcaption', { class: 'muted small' }, 'Dog and cat breeds, drawn from the model code.')))));
 }

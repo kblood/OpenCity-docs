@@ -27,8 +27,9 @@ export const FLEET = [
     ['ambulance_van', 'Ambulance', 153, 4, BEVY, 'Waits at the hospital for the ambulance run.'],
     ['fire_engine', 'Fire Engine', 112, 4, BEVY, 'Waits for the fire run.'],
     ['dray_box', 'Dray Box Truck', 110, 2, BEVY, 'Vans and trucks in story missions.'],
-    ['city_taxi', 'City Taxi', 205, 4, BEVY, 'The model and its data are in the game. We found nowhere that puts one on the street yet; the cab you call by phone is a yellow Linden Saloon.'],
+    ['city_taxi', 'City Taxi', 205, 4, BEVY, 'Drives in the streets, most of them downtown and by the motels and the airfield road, with the roof sign lit while free. The phone can send one too.'],
     ['tow_truck', 'Tow Truck', 117, 2, BEVY, 'Comes for wrecks and for cars left standing in a lane.'],
+    ['burdock_tractor', 'Burdock Tractor', 49, 2, BEVY, 'The farm’s tractor at Sorrel End, with a harrow behind for the field work.'],
     ['city_bus', 'City Bus', 86, 4, BEVY, 'Low-floor bus on three lines. The Hangline tram and the ferry have no picture here.'],
   ]],
   ['Motorbikes', 'Two stand by the start, more at kerbs and some in traffic. The Unity version has a motorcycle and a bicycle of its own; the web version has neither.', [
