@@ -2,6 +2,7 @@ import { chrome, $, h, getJSON, url, fmt, ready, fail } from '../common.js';
 import { createViewer } from '../viewer.js';
 import { fitDistance } from '../camera-fit.js';
 import { createPerson } from '../person.js';
+import { bevyAnimals } from './bevy-animals.js';
 // The game's own animal code: the GameSystems fauna simulation (states, fear, trust), the clip chooser and the creature-kit loader.
 import { createFaunaSystem } from '@repo/src/vendor/extensions/fauna/index.js';
 import { clipFor, footNoise, vocalCaption } from '@repo/src/game/animals/logic.js';
@@ -27,6 +28,8 @@ try {
   const modelled = data.species.filter(s => s.model);
   app.replaceChildren(
     h('h1', {}, 'Animals'),
+    h('p', {}, 'First the web version, which you can try below. The animals of the Bevy version are ', h('a', { href: '#bevy' }, 'further down'), '.'),
+    h('h2', {}, 'The web version'),
     h('p', { class: 'lede' }, `The city's animals are the game's own fauna code: the GameSystems fauna simulation decides what each animal does, and the game picks the baked creature-kit clip that shows it. ${data.species.length} species are defined; cats and dogs have 3D models, pigeons and gulls are drawn as instanced birds, and the rest exist as data only.`),
     h('h2', {}, 'Try the behaviours'),
     h('p', { class: 'muted' }, 'A cat or dog on a small lawn, with a person (the CharacterCreator avatar of the game, on its walk, run and back-pedal clips) you can send toward it. The animal is simulated by the same createFaunaSystem the game runs; what you see is its state, its body-language cue and the clip the game would play.'),
@@ -52,7 +55,8 @@ try {
     h('h2', {}, 'Where they live'),
     zonesBlock(data),
     h('h2', {}, 'How they are built'),
-    buildBlock(data));
+    buildBlock(data),
+    bevyAnimals());
 
   await startSandbox(data);
   ready({ species: data.species.length });

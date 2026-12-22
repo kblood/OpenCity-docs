@@ -413,6 +413,8 @@ log(`${unique.length} documents`);
   const bevyModels = readdirSync(join(here, 'content/models/bevy')).filter(f => f !== 'LICENSE.txt');
   groups.push({ id: 'bevy-vehicles', title: 'Vehicle models and pictures of the Bevy version', summary: 'Meshes and skins from OpenCityBevy (made there from numbers by its own scripts, no outside model or texture; MIT), stored here with the paint colour applied. The pictures on the vehicles page are drawn from them.',
     licences: { MIT: bevyModels.length }, url: otherPins.bevy.repo, rows: bevyModels.map(file => ({ file: `models/bevy/${file}`, kind: 'vehicle', licence: 'MIT', author: 'OpenCity', source: otherPins.bevy.repo })) });
+  const animalShots = readdirSync(join(here, 'content/img')).filter(f => f.startsWith('bevy-a-'));
+  versionShots('bevy-animal-pictures', 'Animal pictures of the Bevy version', otherPins.bevy, 'Drawn from the model code of the animals in OpenCityBevy, or cut from the picture sheets kept in its repository. All shapes are made by the project\'s own code; no outside model or texture.', animalShots);
   const assetLic = readJson(R('public/avatar-assets/asset_licenses.json'));
   writeData('credits.json', { groups, avatarAssets: { count: assetLic.length, licences: countBy(assetLic, a => a.license) },
     code: 'OpenCity and GameSystems code: MIT. CharacterCreator: MIT snapshot (see LICENSE-NOTES).' });

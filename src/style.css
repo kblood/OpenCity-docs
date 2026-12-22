@@ -204,3 +204,6 @@ table.kv td { font-family: var(--mono); padding: 3px 0; }
   .compare td::before { content: attr(data-label) ': '; color: var(--muted); font-weight: 600; }
 }
 .hero .btn { display: inline-block; margin-bottom: 8px; }
+.shots.small { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.shots.small img { aspect-ratio: 3 / 2; object-fit: contain; image-rendering: pixelated; }
+.shots.small h3 { margin: 8px 0 4px; font-size: 1rem; }
