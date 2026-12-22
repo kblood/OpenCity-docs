@@ -19,7 +19,7 @@ try {
       ['Look', 'Realistic 3D with four quality tiers.', 'Realistic 3D (Unity 6.3, URP) with four quality tiers.', 'Pixelated, 320x180 to 640x360, with day, dusk and night.'],
       ['Status', 'Maintenance only.', 'Paused while the Bevy port is made. Not dropped.', 'In progress: the joined game is playable on main.'],
       ['Platforms', 'A desktop browser.', 'Windows. The project settings cover Linux, but only the Windows build is documented.', 'Windows and Linux.'],
-      ['Playable today', 'The most: missions, police, weapons, vehicles, shops, buses, radio and more.', 'A downtown slice: on foot, guns, cars and bikes, police, shops, garages, missions, weather, saves.', 'Traffic, people, police, weapons, cars, motorbikes, boats, aircraft, the army, the whole story, jobs, hideouts, shops, saves, weather, radio.'],
+      ['Playable today', 'The most: missions, police, weapons, vehicles, shops, buses, radio and more.', 'A downtown slice: on foot, guns, cars and bikes, police, shops, garages, missions, weather, saves.', 'Traffic, people, police, weapons, cars, motorbikes, boats, aircraft, the army, the whole story, property, jobs, hideouts, shops, saves, weather, radio.'],
       ['Code', link(REPO, 'kblood/OpenCity'), link(unity.repo, 'kblood/OpenCityUnity'), link(bevy.repo, 'kblood/OpenCityBevy')],
       ['How to try', link(PLAY, 'Play it in the browser'), link('unity.html#build', 'Build it from source'), link('bevy.html#build', 'Build it from source')],
       ['Read more', link('city.html', 'The pages of this site'), link('unity.html', 'Unity version'), link('bevy.html', 'Bevy version')],
