@@ -66,8 +66,9 @@ try {
     const shot = async name => { await page.screenshot({ path: join(out, `${vpName}-${name}.png`) }); report.push(`${vpName}-${name}.png`); };
     const open = async (name, hash = '') => {
       tag = name + hash;
-      await page.goto(`${base}${name}.html${hash}`, { waitUntil: 'load', timeout: 180000 });
-      await page.waitForFunction(() => document.body.dataset.ready, { timeout: 180000, polling: 100 });
+      const go = () => page.goto(`${base}${name}.html${hash}`, { waitUntil: 'load', timeout: 900000 });
+      await go().catch(e => { if (!/ERR_ABORTED/.test(e.message)) throw e; return go(); }); // the first tab of a starved browser can drop its first load
+      await page.waitForFunction(() => document.body.dataset.ready, { timeout: 900000, polling: 100 });
       if (await page.evaluate(() => document.body.dataset.ready) === 'error') note('page', `${name} reported a load error`);
     };
     const overflow = async () => {
@@ -86,7 +87,7 @@ try {
         if (name === 'animations') {
           const sv = () => page.evaluate(() => document.querySelector('#scene-vp').scrollIntoView({ block: 'center' }));
           await open('animations', '#scene:theft-driver');
-          await page.waitForFunction(() => window.__scene, { timeout: 180000, polling: 100 });
+          await page.waitForFunction(() => window.__scene, { timeout: 900000, polling: 100 });
           await delay(1500);
           await sv(); await shot('animations-theft-approach');
           // mid pull-out: wait for the paired 'jack' clip, let it play a moment, freeze, then look from the door
@@ -159,7 +160,7 @@ try {
         } else if (name === 'animals') {
           await open('animals');
           const sva = () => page.evaluate(() => document.querySelector('.viewport').scrollIntoView({ block: 'center' }));
-          await page.waitForFunction(() => window.__animals && document.querySelector('#species'), { timeout: 60000, polling: 100 });
+          await page.waitForFunction(() => window.__animals && document.querySelector('#species'), { timeout: 900000, polling: 100 });
           await delay(1500);
           await sva(); await shot('animals-idle');
           await sva();
@@ -197,9 +198,9 @@ try {
           const demos = (arg('demos', 'kestrel,tern,dagger,bat,pip')).split(',');
           for (const id of demos) {
             tag = `weapons demo ${id}`;
-            await page.goto(`${base}weapons.html?demo#${id}`, { waitUntil: 'load', timeout: 180000 });
+            await page.goto(`${base}weapons.html?demo#${id}`, { waitUntil: 'load', timeout: 900000 });
             await page.reload({ waitUntil: 'load' });
-            await page.waitForFunction(i => window.__wdemo && document.body.dataset.demo === i, { timeout: 180000, polling: 100 }, id);
+            await page.waitForFunction(i => window.__wdemo && document.body.dataset.demo === i, { timeout: 900000, polling: 100 }, id);
             const focus = () => page.evaluate(() => document.querySelector('#wd-vp').scrollIntoView({ block: 'center' }));
             const w = fn => page.waitForFunction(fn, { timeout: 45000, polling: 40 }).catch(async e => { console.log('wait failed', id, JSON.stringify(await page.evaluate(() => ({ s: window.__wdemo.state(), phase: window.__wdemo.phase, d: Object.keys(window.__wdemo.descriptor ?? {}) })))); throw e; });
             await focus();
@@ -259,7 +260,7 @@ try {
             // the Bevy fleet's viewer loads only when a card asks for it: open a boat and an aircraft
             for (const id of ['tern_sloop', 'kestrel_heli']) {
               await page.evaluate(n => document.querySelector(`#bevy-${n} button`)?.click(), id);
-              await page.waitForFunction(n => document.querySelector('#bevy-vp')?.dataset.shown === n, { timeout: 180000, polling: 200 }, id);
+              await page.waitForFunction(n => document.querySelector('#bevy-vp')?.dataset.shown === n, { timeout: 900000, polling: 200 }, id);
               await page.evaluate(() => document.querySelector('#bevy-vp').scrollIntoView({ block: 'center' }));
               await delay(1500);
               await page.screenshot({ path: join(out, `${vpName}-vehicles-bevy-${id}.png`) }); report.push(`${vpName}-vehicles-bevy-${id}.png`);

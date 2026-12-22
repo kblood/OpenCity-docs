@@ -17,8 +17,8 @@ const PLANNED = [
 ];
 function versions() {
   const rows = [
-    ['Six cars and trucks', 'yes', 'yes', 'yes'], ['City bus', 'yes', 'no', 'no'], ['Police, ambulance, fire and goods vehicles of their own', 'reuse the six cars', 'no', 'yes'],
-    ['Motorbikes', 'no', 'one, and a bicycle', 'two'], ['Boats', 'no', 'no', 'nine'], ['Aircraft', 'police helicopter, not flyable', 'police helicopter, not flyable', 'seven, flyable'], ['Army vehicles', 'no', 'no', 'four']];
+    ['Six cars and trucks', 'yes', 'yes', 'yes'], ['City bus', 'yes', 'no', 'yes'], ['More private cars', 'no', 'no', 'eight'], ['Tow truck', 'no', 'no', 'yes'], ['Tram and ferry', 'no', 'no', 'yes'], ['Police, ambulance, fire and goods vehicles of their own', 'reuse the six cars', 'no', 'yes'],
+    ['Motorbikes', 'no', 'one, and a bicycle', 'four'], ['Boats', 'no', 'no', 'nine'], ['Aircraft', 'police helicopter, not flyable', 'police helicopter, not flyable', 'seven, flyable'], ['Army vehicles', 'no', 'no', 'four']];
   return h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['', 'Web', 'Unity', 'Bevy'].map(t => h('th', {}, t)))),
     h('tbody', {}, rows.map(([name, ...cells]) => h('tr', {}, h('th', {}, name), cells.map(c => h('td', {}, c)))))));
 }

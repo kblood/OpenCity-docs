@@ -6,33 +6,45 @@ import { createViewer } from '../viewer.js';
 const ALL = 'web, Unity, Bevy', BEVY = 'Bevy';
 // id, name, top speed km/h (null: the data has none), seats (null: not stated), versions, what it is for and where it is
 export const FLEET = [
-  ['Cars', 'The same six cars as in the web and Unity versions, redrawn as light low-polygon models. The used-car lot sells all six.', [
+  ['Cars', 'The six cars of the web and Unity versions, redrawn as light low-polygon models, and eight more of the Bevy version’s own. The new ones drive in traffic, park at kerbs and can be ordered at the used-car lot. A workshop at the respray shop fits engine, brakes, tyres, suspension, armour, paint, wheels, a spoiler and more.', [
     ['mote_hatch', 'Mote Hatch', 194, 4, ALL, 'The commonest car in traffic.'],
     ['vireo_coupe', 'Vireo Coupé', 274, 4, ALL, 'Common in traffic.'],
     ['halden_suv', 'Halden SUV', 220, 4, ALL, 'In traffic, most often in the suburbs.'],
     ['linden_saloon', 'Linden Saloon', 292, 4, ALL, 'Long saloon, seen most downtown.'],
     ['skarv_gt', 'Skarv GT', 324, 2, ALL, 'Rare two-seat sports car, seen most downtown.'],
     ['tolvan_box', 'Tolvan Box Truck', 94, 2, ALL, 'Box truck in traffic.'],
+    ['bobbin_city', 'Bobbin', 162, 2, BEVY, 'Small city car, seen most downtown.'],
+    ['harrow_pickup', 'Harrow Pickup', 187, 2, BEVY, 'Pickup with an open bed, common in the suburbs.'],
+    ['marlow_cabrio', 'Marlow Tideway', 212, 2, BEVY, 'Open car without a roof.'],
+    ['brannock_muscle', 'Brannock 400', 225, 4, BEVY, 'Long bonnet, short tail and wide rear tyres.'],
+    ['merrow_sedan', 'Merrow Grand', 221, 4, BEVY, 'Big sedan, seen most downtown.'],
+    ['tarn_offroad', 'Tarn Fellrunner', 169, 4, BEVY, 'Off-roader with the spare wheel at the back.'],
+    ['carter_van', 'Carter Parcel Van', 132, 2, BEVY, 'Delivery van with an open load space at the back.'],
+    ['sirel_sport', 'Sirel S2', 288, 2, BEVY, 'Low sports car with the engine behind the seats. Rare.'],
   ]],
-  ['Police, service and work', 'Vehicles with a job.', [
+  ['Police, service, work and public transport', 'Vehicles with a job. Three bus lines run through the city; the Hangline, a tram that hangs over Coral Gate Boulevard, and a small ferry on the bay take passengers too.', [
     ['police_saloon', 'Patrol Saloon', 256, 4, BEVY, 'The police car. In the web version the police drive the Halden SUV.'],
     ['ambulance_van', 'Ambulance', 153, 4, BEVY, 'Waits at the hospital for the ambulance run.'],
     ['fire_engine', 'Fire Engine', 112, 4, BEVY, 'Waits for the fire run.'],
     ['dray_box', 'Dray Box Truck', 110, 2, BEVY, 'Vans and trucks in story missions.'],
-    ['city_taxi', 'City Taxi', 205, 4, BEVY, 'The model and its data are in the game. We found nowhere that puts one on the street yet.'],
+    ['city_taxi', 'City Taxi', 205, 4, BEVY, 'The model and its data are in the game. We found nowhere that puts one on the street yet; the cab you call by phone is a yellow Linden Saloon.'],
+    ['tow_truck', 'Tow Truck', 117, 2, BEVY, 'Comes for wrecks and for cars left standing in a lane.'],
+    ['city_bus', 'City Bus', 86, 4, BEVY, 'Low-floor bus on three lines. The Hangline tram and the ferry have no picture here.'],
   ]],
-  ['Motorbikes', 'Two stand by the start and more at some kerbs. The Unity version has a motorcycle and a bicycle of its own; the web version has neither.', [
-    ['basalt_roadster', 'Basalt 650', null, null, BEVY, 'The bigger bike, with six gears.'],
-    ['pip_commuter', 'Pip 125', null, null, BEVY, 'The small commuter bike, with five gears.'],
+  ['Motorbikes', 'Two stand by the start, more at kerbs and some in traffic. The Unity version has a motorcycle and a bicycle of its own; the web version has neither.', [
+    ['basalt_roadster', 'Basalt 650', 198, 2, BEVY, 'A big bike with six gears.'],
+    ['pip_commuter', 'Pip 125', 104, 2, BEVY, 'The small commuter bike, with five gears.'],
+    ['wisp_scooter', 'Wisp 110', 94, 2, BEVY, 'Scooter with a box on the back.'],
+    ['drover_chopper', 'Grelmoor 1100', 166, 2, BEVY, 'Long, heavy cruiser. Rare in traffic.'],
   ]],
   ['Boats', 'On the bay and the lake. F boards from a pontoon or out of the water. The web version has no boats.', [
     ['otter_rowboat', 'Otter Rowing Boat', 9, 3, BEVY, 'Yours from the start at the pontoon; two more on the lake.'],
     ['gannet_jetski', 'Gannet Jet Ski', 104, 2, BEVY, 'At the pontoon and off the beach.'],
-    ['reed_airboat', 'Reed Airboat', 76, 3, BEVY, 'Flat boat with a fan, on the lake.'],
+    ['reed_airboat', 'Reed Airboat', 76, 3, BEVY, 'Flat boat with a fan, on the lake and in the wetland.'],
     ['skerry_speedboat', 'Skerry Speedboat', 90, 4, BEVY, 'Open speedboat at both pontoons.'],
     ['harbour_rib', 'Harbour RIB', 76, 4, BEVY, 'Rigid inflatable at the second pontoon.'],
     ['tern_sloop', 'Tern Sloop', 15, 4, BEVY, 'Sailing boat; W and S work the sheet. At the pontoon.'],
-    ['heron_cruiser', 'Heron Cruiser', 54, 4, BEVY, 'Cabin cruiser at the pontoon; another is out in the bay.'],
+    ['heron_cruiser', 'Heron Cruiser', 54, 4, BEVY, 'Cabin cruiser at the pontoon; others out in the bay and at Merrow Key.'],
     ['cormorant_trawler', 'Cormorant Trawler', 20, 4, BEVY, 'At the mole; another works the bay.'],
     ['harbour_patrol', 'Harbour Patrol', 76, 4, BEVY, 'Police launch. It comes for you from two stars.'],
   ]],
