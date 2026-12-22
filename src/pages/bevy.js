@@ -136,7 +136,7 @@ try {
       fig('img/bevy-depot.png', 'A truck, an armoured car and a tracked vehicle parked under a shelter in a fenced yard', 'Vehicles at the depot.')),
     h('h2', {}, 'The wetland and the islands'),
     list([
-      'The south avenue goes on out of the city to the Heron Flats: a wetland with channels for airboats, the village of Stiltwater on stilts, a boardwalk to a bird hide and the shut-down Camp Kingfisher.',
+      'An avenue goes on north out of the city to the Heron Flats: a wetland with channels for airboats, the village of Stiltwater on stilts, a boardwalk to a bird hide and the shut-down Camp Kingfisher.',
       'Three small islands lie in the bay: Gannet Light with its lighthouse, Merrow Key with a rich man’s house, and Rust Bank with a wreck. Only boats and aircraft get there.',
       'People live out there who have things to say; the village rents out an airboat and sells stew.']),
     h('h2', {}, 'Getting about'),

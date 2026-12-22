@@ -81,7 +81,7 @@ export const ANIMALS = [
       ['carp', 'Carp', 'The lake', 'Slow, alone, in the evening.'],
     ] },
   { id: 'wild', title: 'Wild animals', main: true,
-    note: 'They see and hear you, so crouch and go slowly to get closer. Out in the open country and the wetland. A boar or a bear that stands up to you means it: back away. At the end of the south avenue a ranger lends a camera and pays for each new animal in the album.',
+    note: 'They see and hear you, so crouch and go slowly to get closer. Out in the open country and the wetland. A boar or a bear that stands up to you means it: back away. At the end of the avenue north out of the city a ranger lends a camera and pays for each new animal in the album.',
     list: [
       ['deer', 'Deer', 'Open country and wetland', 'Herds that graze, rest at midday and late at night, and run from you. Some cross a road at dawn and dusk.'],
       ['boar', 'Boar', 'Open country and wetland', 'Lies up by day. Come too near and it bluffs, then charges.'],
