@@ -408,7 +408,7 @@ log(`${unique.length} documents`);
     rows: files.map(file => ({ file: `img/${file}`, kind: 'screenshot', licence: 'MIT', author: 'OpenCity', source: pin.repo })) });
   const otherPins = JSON.parse(readFileSync(join(here, 'versions.lock.json'), 'utf8'));
   versionShots('unity-shots', 'Pictures of the Unity version', otherPins.unity, 'Screenshots from the test runs kept in the OpenCityUnity repository. No Unity Asset Store content.', ['unity-walk.jpg', 'unity-shelter.jpg', 'unity-motorcycle.jpg', 'unity-mission.jpg']);
-  versionShots('bevy-shots', 'Pictures of the Bevy version', otherPins.bevy, 'Screenshots of the Bevy version. The city and car models are MIT, textures and lettering are drawn by its own code.', ['bevy-driving.png', 'bevy-downtown.png', 'bevy-dusk.png', 'bevy-night.png']);
+  versionShots('bevy-shots', 'Pictures of the Bevy version', otherPins.bevy, 'Screenshots of the Bevy version. The city and car models are MIT, textures and lettering are drawn by its own code.', ['bevy-driving.png', 'bevy-motorbike.png', 'bevy-helicopter.png', 'bevy-hideout.png', 'bevy-night.png', 'bevy-downtown.png']);
   const assetLic = readJson(R('public/avatar-assets/asset_licenses.json'));
   writeData('credits.json', { groups, avatarAssets: { count: assetLic.length, licences: countBy(assetLic, a => a.license) },
     code: 'OpenCity and GameSystems code: MIT. CharacterCreator: MIT snapshot (see LICENSE-NOTES).' });
