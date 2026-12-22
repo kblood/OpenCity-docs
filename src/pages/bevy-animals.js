@@ -44,7 +44,7 @@ export const ANIMALS = [
       ['goose-wild', 'Wild goose', 'High up', 'Passes in a V in the morning and late afternoon.'],
     ] },
   { id: 'sea', title: 'Sea life', main: true,
-    note: 'Twelve of the fish are the ones that bite on a hook. The reef lies on the shelf off the south pontoon. There is work for a camera and a knife: photograph the reef for a biologist, cut animals out of old nets, and ride out by boat to the whales.',
+    note: 'Twelve of the fish are the ones that bite on a hook. The reef lies on the shelf off the north pontoon. There is work for a camera and a knife: photograph the reef for a biologist, cut animals out of old nets, and ride out by boat to the whales.',
     list: [
       ['whale', 'Whale', 'Far out in the bay', 'Three of them go their round; they blow, dive and leap.'],
       ['manatee', 'Manatee', 'Behind the mole', 'Two slow grazers. Race a boat there and the harbour radio tells you off.'],
@@ -176,7 +176,7 @@ export function bevyAnimals() {
   return h('section', { id: 'bevy' },
     h('h2', {}, 'The Bevy version'),
     h('p', {}, 'Birds, fish and wild animals live by the clock: each kind has its hours and its places. Where they live and how they behave is taken from the source code. Hurting an animal earns nothing, except for game shot by the rules on a ', h('a', { href: 'bevy.html#hunting' }, 'hunting licence'), '.'),
-    h('p', { class: 'muted small' }, 'Testing: the last full run had 1887 tests passed and 0 failed.'),
+    h('p', { class: 'muted small' }, 'Testing: the last full run had 1903 tests passed and 0 failed.'),
     h('div', { class: 'shots two' },
       shot('bevy-ranger', 'The player at a wooden ranger hut with a board of animal pictures', 'The ranger lends a camera.'),
       shot('bevy-ponies', 'Ponies standing round the player on a field at night', 'Ponies in the open country.'),
