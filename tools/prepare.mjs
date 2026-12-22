@@ -404,6 +404,11 @@ log(`${unique.length} documents`);
     rows: facade.files.map(f => ({ file: f.file, kind: f.kind, licence: f.licence, author: f.author, source: (f.sources ?? []).slice(0, 2).join(', ') })) });
   groups.push({ id: 'trees', title: 'Street trees', summary: 'Oak and conifer LOD1 models. Branch and leaf geometry generated with EZ-Tree (MIT, Copyright (c) 2024 Daniel Greenheck); bark and foliage textures are original to this project. The EZ-Tree notice ships with the files.',
     licences: { MIT: 2 }, url: 'https://github.com/dgreenheck/ez-tree', rows: ['oak-lod1.glb', 'conifer-lod1.glb'].map(f => ({ file: f, kind: 'tree', licence: 'MIT', author: 'EZ-Tree (Daniel Greenheck); atlas forest family', source: 'https://github.com/dgreenheck/ez-tree' })) });
+  const versionShots = (id, title, pin, summary, files) => groups.push({ id, title, summary, licences: { MIT: files.length }, url: pin.repo,
+    rows: files.map(file => ({ file: `img/${file}`, kind: 'screenshot', licence: 'MIT', author: 'OpenCity', source: pin.repo })) });
+  const otherPins = JSON.parse(readFileSync(join(here, 'versions.lock.json'), 'utf8'));
+  versionShots('unity-shots', 'Pictures of the Unity version', otherPins.unity, 'Screenshots from the test runs kept in the OpenCityUnity repository. No Unity Asset Store content.', ['unity-walk.jpg', 'unity-shelter.jpg', 'unity-motorcycle.jpg', 'unity-mission.jpg']);
+  versionShots('bevy-shots', 'Pictures of the Bevy version', otherPins.bevy, 'Screenshots of the Bevy version. The city and car models are MIT, textures and lettering are drawn by its own code.', ['bevy-driving.png', 'bevy-downtown.png', 'bevy-dusk.png', 'bevy-night.png']);
   const assetLic = readJson(R('public/avatar-assets/asset_licenses.json'));
   writeData('credits.json', { groups, avatarAssets: { count: assetLic.length, licences: countBy(assetLic, a => a.license) },
     code: 'OpenCity and GameSystems code: MIT. CharacterCreator: MIT snapshot (see LICENSE-NOTES).' });
@@ -412,5 +417,7 @@ log(`${unique.length} documents`);
 
 let commit = '';
 try { commit = execFileSync('git', ['-C', here, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { /* not a git checkout */ }
+const pins = JSON.parse(readFileSync(join(here, 'versions.lock.json'), 'utf8'));
+writeData('versions.json', pins);
 writeData('build.json', { builtAt: new Date().toISOString().slice(0, 10), repo: REPO, docsRepo: 'https://github.com/kblood/OpenCity-docs', commit, opencity: pinned });
 log(`done: ${(bytes / 1048576).toFixed(1)} MB of assets copied into site/public (relative to ${relative(here, out)})`);

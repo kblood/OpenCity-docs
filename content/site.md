@@ -4,6 +4,10 @@ This is the OpenCity showcase and documentation site. It lives in its own reposi
 
 Everything the pages show comes from that commit: the viewers import the game's own modules (the car-action code, the radio, the fauna simulation, the city generator), the data tables are read from the game's data files, and the design documents under "Docs" are the markdown in OpenCity's `docs/` folder. The architecture overviews and this page are written in the docs repository.
 
+## The other versions
+
+The pages "Versions of the game", "Unity version" and "Bevy version" are written in this repository, not generated from those repositories. The commits they describe are in `versions.lock.json`, next to the OpenCity pin. To refresh: run `npm run bump-versions`, read the changes behind the printed compare links, update `src/pages/versions.js`, `unity.js` and `bevy.js`, then commit. Only features on main are described as part of a version; work on branches is marked as such.
+
 ## Pages
 
 Home (milestones and playable builds), Animations (scripted multi-actor car scenes, including the car theft), How animation works (state machine and layer diagram plus live blend, layer, additive, transition and IK demos on the game's animation kit), Animals (the fauna simulation), Weapons (catalogue, stats, sound, a usage demo per weapon on the weapon-pose layer, and each weapon's animation clip set), Vehicles (with the levels of detail and the player-car fix), Public transport (the city bus, stops, routes and a map of the real-city network), Shops and robbery (how a hold-up plays on master today), Radio (the game's own radio code), City (the generated legacy map and the real-scale `?world=real` city with its far skyline), Docs (the design documents, searchable), Systems and Credits.

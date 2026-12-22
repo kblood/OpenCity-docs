@@ -3,6 +3,7 @@ import { chrome, $, h, getJSON, fail, ready, PLAY, REPO } from '../common.js';
 chrome('home');
 const app = $('#app');
 const cards = [
+  ['versions.html', 'Versions of the game', 'Web, Unity and Bevy side by side: look, status, platforms, what is playable and how to build each.'],
   ['animations.html', 'Animations', 'Play the avatar\'s procedural clips and the cats\' and dogs\' baked clips on live 3D models.'],
   ['animation-system.html', 'How animation works', 'The animator behind every character: state machine, masked layers, additives, IK and tiers, with live blend demos.'],
   ['animals.html', 'Animals', 'Cats and dogs driven by the fauna code of the game: flee, wander, trust and the clip each state plays.'],
@@ -23,7 +24,7 @@ try {
   app.replaceChildren(
     h('section', { class: 'hero' }, h('h1', {}, 'An open city, built ', h('span', {}, 'in the browser')),
       h('p', { class: 'lede' }, 'OpenCity is an original open-world action game in development: a seeded city (and an optional 1.22 km real-scale city) with on-foot combat, ambient pedestrians, traffic, buses, police, radio, shops, water and weather, running on three.js and a library of reusable kits. Nothing in it is copied from an existing game. This site shows what exists, live, and documents how it is designed.'),
-      h('p', {}, h('a', { class: 'btn primary', href: `${PLAY}m/0.2/` }, 'Play the 0.2 build'), ' ', h('a', { class: 'btn', href: 'docs.html#/architecture/overview' }, 'Read the architecture'), ' ', h('a', { class: 'btn', href: REPO }, 'Source on GitHub'))),
+      h('p', {}, h('a', { class: 'btn primary', href: `${PLAY}m/0.2/` }, 'Play the 0.2 build'), ' ', h('a', { class: 'btn', href: 'docs.html#/architecture/overview' }, 'Read the architecture'), ' ', h('a', { class: 'btn', href: REPO }, 'Source on GitHub'), ' ', h('a', { class: 'btn', href: 'versions.html' }, 'Web, Unity and Bevy versions'))),
     h('h2', {}, 'Explore'),
     h('div', { class: 'grid' }, cards.map(([href, title, text]) => h('a', { class: 'card', href }, h('h3', {}, title), h('p', {}, text)))),
     h('h2', {}, 'Milestones and playable builds'),

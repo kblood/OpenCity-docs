@@ -194,3 +194,13 @@ table.kv td { font-family: var(--mono); padding: 3px 0; }
   nav.main a { padding: 6px 9px; font-size: .9rem; }
   .themebtn { margin-left: auto; }
 }
+
+.versionline { padding-top: 8px; }
+
+.panel + .tablewrap { margin-top: 14px; }
+@media (max-width: 700px) {
+  .compare thead { display: none; }
+  .compare table, .compare tbody, .compare tr, .compare th, .compare td { display: block; width: auto; }
+  .compare td::before { content: attr(data-label) ': '; color: var(--muted); font-weight: 600; }
+}
+.hero .btn { display: inline-block; margin-bottom: 8px; }

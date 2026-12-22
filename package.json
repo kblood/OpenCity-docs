@@ -8,6 +8,7 @@
   "scripts": {
     "fetch-opencity": "node tools/fetch-opencity.mjs",
     "bump-opencity": "node tools/bump-opencity.mjs",
+    "bump-versions": "node tools/bump-versions.mjs",
     "prepare-data": "node tools/prepare.mjs",
     "dev": "node tools/prepare.mjs && vite",
     "build": "node tools/prepare.mjs && vite build",

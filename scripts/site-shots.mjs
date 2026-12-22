@@ -43,7 +43,7 @@ if (!base) throw new Error('give --base=<url> or --dir=<dist-site>');
 if (!base.endsWith('/')) base += '/';
 
 const VIEWPORTS = [['desktop', { width: 1440, height: 900, deviceScaleFactor: 1 }], ['laptop', { width: 1280, height: 800, deviceScaleFactor: 1 }], ['phone', { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]];
-const PAGES = ['index', 'animations', 'animation-system', 'animals', 'weapons', 'vehicles', 'transit', 'business', 'people', 'radio', 'city', 'docs', 'systems', 'credits'];
+const PAGES = ['index', 'versions', 'unity', 'bevy', 'animations', 'animation-system', 'animals', 'weapons', 'vehicles', 'transit', 'business', 'people', 'radio', 'city', 'docs', 'systems', 'credits'];
 const problems = [], report = [];
 
 const browser = await puppeteer.launch({ executablePath: chromePath, headless: true, args: chromeArgs({ extra: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox'] }) });
@@ -214,7 +214,7 @@ try {
           await page.evaluate(() => Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => {}); })));
           const broken = await page.evaluate(() => [...document.images].filter(i => !i.naturalWidth).map(i => i.getAttribute('src')));
           if (broken.length) note('image', `not loaded: ${broken.join(', ')}`);
-          if (['transit', 'business', 'people', 'city', 'vehicles'].includes(name)) { await delay(600); await page.screenshot({ path: join(out, `${vpName}-${name}-full.png`), fullPage: true }); report.push(`${vpName}-${name}-full.png`); }
+          if (['versions', 'unity', 'bevy', 'transit', 'business', 'people', 'city', 'vehicles'].includes(name)) { await delay(600); await page.screenshot({ path: join(out, `${vpName}-${name}-full.png`), fullPage: true }); report.push(`${vpName}-${name}-full.png`); }
           // canvases and the 3D viewer are shot as plain viewport captures (a full-page capture can blank a WebGL canvas)
           for (const [sel, label] of name === 'city' ? [['#map', 'map'], ['#rmap', 'rmap']] : name === 'vehicles' ? [['#vp', 'viewer']] : name === 'transit' ? [['#tmap', 'map']] : []) {
             await page.evaluate(q => document.querySelector(q)?.scrollIntoView({ block: 'center' }), sel);
