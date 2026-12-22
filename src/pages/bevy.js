@@ -1,5 +1,5 @@
 import { chrome, $, h, fail, ready } from '../common.js';
-import { getPins, describes, commitLink, fig, table, list, code } from '../versions.js';
+import { getPins, describes, commitLink, fig, table, compare, list, code } from '../versions.js';
 
 chrome('versions');
 const app = $('#app');
@@ -8,7 +8,7 @@ try {
   app.replaceChildren(
     h('h1', {}, 'Bevy version'),
     h('p', { class: 'lede' }, 'The OpenCity game in Rust with the Bevy 0.20.1 engine, drawn in a pixelated low-resolution 3D style. It started as an experiment and is now being ported in full.'),
-    h('p', {}, h('span', { class: 'pill warn' }, 'in progress'), ' The joined game is on main: one playable city with traffic, police, jobs, hideouts and the first act of the story. The ten story missions have not yet been played from start to end.'),
+    h('p', {}, h('span', { class: 'pill warn' }, 'in progress'), ' The joined game is on main: one playable city with traffic, police, the army, boats and aircraft, jobs, hideouts and the first act of the story. The ten story missions have not yet been played from start to end.'),
     describes(bevy, 'OpenCityBevy'),
     h('h2', {}, 'The look'),
     h('p', {}, 'The picture is rendered at 320x180, 480x270 or 640x360 and scaled up, with vertex wobble and dithering that can be switched off. Surface textures, clouds, water, the walking figure, lamps and trees are drawn by code, the cars are low-poly conversions, and the HUD uses its own 5x7 bitmap font.'),
@@ -16,16 +16,15 @@ try {
       fig('img/bevy-driving.png', 'Driving a car down a wide street in the pixelated style, with a round map bottom left and the speed bottom right', 'Driving, with the map and speed on screen.'),
       fig('img/bevy-motorbike.png', 'The player riding a motorbike towards a crossing with traffic lights and waiting pedestrians', 'Riding a motorbike up to the lights.'),
       fig('img/bevy-helicopter.png', 'A police helicopter hovering low over a sidewalk where the player stands', 'The police helicopter.'),
-      fig('img/bevy-hideout.png', 'The player at night in front of a walled yard with a lit doorway', 'Outside a hideout at night.'),
-      fig('img/bevy-night.png', 'Driving at night past lit windows and traffic lights', 'A night drive.'),
-      fig('img/bevy-downtown.png', 'The player on a downtown street with parked cars, trees and pedestrians', 'Downtown in daylight.')),
-    h('p', { class: 'muted small' }, 'The pictures come from an automated test run of the game, which places the player and the helicopter for the camera.'),
+      fig('img/bevy-hideout.png', 'The player at night in front of a walled yard with a lit doorway', 'Outside a hideout at night.')),
+    h('p', { class: 'muted small' }, 'The pictures on this page come from automated test runs of the game, which place the player and the vehicles for the camera.'),
     h('h2', {}, 'What you get'),
     h('div', { class: 'cols' },
       h('div', { class: 'panel' }, h('h3', {}, 'The street'), list([
         'AI traffic with signals, walk lights and horns.',
         'Walkers and benches.',
         'Cars to take from the kerb or from their drivers; dive out at speed.',
+        'Road signs stand behind the kerb.',
         'Motorbikes: two stand by the start and more at some kerbs. Lean them through turns, fall off and pick them up again.',
         'Damage, breakable lamps and street furniture, explosions and flat tyres.'])),
       h('div', { class: 'panel' }, h('h3', {}, 'Weapons and police'), list([
@@ -33,7 +32,8 @@ try {
         'Shooting from cars and motorbikes.',
         'Witnesses who call, wanted stars, patrol cars and officers, arrest.',
         'From three stars a police helicopter watches, follows and warns you. It can be shot down.',
-        'Roadblocks with spike strips from four stars.'])),
+        'Roadblocks with spike strips from four stars.',
+        'The army at five stars.'])),
       h('div', { class: 'panel' }, h('h3', {}, 'Work and money'), list([
         'A phone with contacts, jobs and messages, and missions that start at rings on the ground.',
         'Taxi shifts (a ride pays about a third of what it used to), street races, ambulance and fire runs, and a cab to ride.',
@@ -42,7 +42,36 @@ try {
       h('div', { class: 'panel' }, h('h3', {}, 'Screen, sky and sound'), list([
         'Title and pause menus, city map with a route, settings, rebindable controls, gamepad and subtitles.',
         'Day and night with changing weather: clear, cloudy, overcast, rain, storm and fog.',
-        'Engines, motorbikes, guns, footsteps, street ambience and alarms, and five radio stations.']))),
+        'Engines, motorbikes, guns, footsteps, boats, aircraft, street ambience and alarms, and five radio stations.']))),
+    h('h2', {}, 'On and under the water'),
+    h('p', {}, 'You can swim, dive and take boats out on the bay and the lake.'),
+    h('div', { class: 'shots two' },
+      fig('img/bevy-sloop.png', 'A sailing boat leaving a wooden pontoon, with a bar showing how far the sheet is let out', 'Setting out under sail.'),
+      fig('img/bevy-pontoon.png', 'The player on a wooden pontoon between a motor yacht and a speedboat, with a sailing boat further out', 'Boats at the pontoon.'),
+      fig('img/bevy-diving.png', 'The player diving head first in green water with a bar showing the air left', 'Diving, with the air left on screen.'),
+      fig('img/bevy-airboat.png', 'An airboat with a large caged fan crossing the lake towards buildings', 'The airboat on the lake.')),
+    list([
+      'Swimming tires you and a breath lasts about half a minute. Climb out at ladders and jetties.',
+      'Nine boats: rowing boat, jet ski, airboat, open speedboat, rigid inflatable, sailing sloop, cabin cruiser, trawler and police launch.',
+      'A rowing boat at the pontoon is yours from the start; taking somebody else’s boat is theft. A boat that takes in water can sink.']),
+    h('h2', {}, 'In the air'),
+    h('div', { class: 'shots two' },
+      fig('img/bevy-over-city.png', 'A red helicopter high above the city, with tall blocks and the bay behind', 'Over the city by helicopter.'),
+      fig('img/bevy-seaplane.png', 'A seaplane on floats speeding across the water', 'The seaplane on its take-off run.'),
+      fig('img/bevy-parachute.png', 'The player hanging under a parachute above the streets', 'Down by parachute after leaving a plane.'),
+      fig('img/bevy-tower-roof.png', 'The player beside a red helicopter on a marked landing place on a high roof', 'On the roof of Sawgrass Tower.')),
+    list([
+      'Seven aircraft: a light helicopter, the police helicopter, a light plane, a stunt plane, a twin cargo plane, a seaplane and an ultralight.',
+      'The airfield is west of the city, at the end of the road through the fields. An ultralight that anybody may take stands in a field on the way.',
+      'There is a helicopter for everybody on the pad at the bay, a seaplane at its dock on the quay, and more helicopters on the roofs of the hospital and the police station, with stairs from the street.',
+      'Jump from a plane and open the parachute.']),
+    h('h3', {}, 'Sawgrass Tower'),
+    h('p', {}, 'The tower stands downtown. Its lobby is open to everybody. Lifts go to the 30th floor, where nobody is welcome, and there is room for a helicopter on the roof.'),
+    h('h2', {}, 'The army'),
+    h('p', {}, 'At five stars a warning comes over the radio and the Coastal Reserve moves in: trucks, a roadblock, an armed helicopter, an armoured car and at last a tracked vehicle. Lose the stars, or stay unseen long enough, and they go home. Their depot in the south of the city has its own guards, day and night.'),
+    h('div', { class: 'shots two' },
+      fig('img/bevy-army.png', 'At five stars an armoured car in the street and a police officer aiming at the player', 'Five stars: an armoured car arrives.'),
+      fig('img/bevy-depot.png', 'A truck, an armoured car and a tracked vehicle parked under a shelter in a fenced yard', 'Vehicles at the depot.')),
     h('h2', {}, 'Story: Act 1, Final Notice'),
     h('p', {}, 'A crime comedy in a city called Port Wren. You are Remy Marrow, who collects unpaid cars for a bank, until the last name on the list is your own: a loan on the family diner that you never signed. To save the diner, Remy starts working for the people the bank is afraid of.'),
     list([
@@ -63,9 +92,9 @@ try {
     h('h3', {}, 'Known limits'),
     list([
       'The ten story missions have not been played from start to end yet.',
+      'There is no parachute when you leave a helicopter.',
+      'The maps show no ground or roads outside the city. The airfield, the field, the pad at the bay and the seaplane dock are marked.',
       'Nobody has judged the sound by ear yet.']),
-    h('h3', {}, 'On the way, not in this version'),
-    h('p', {}, 'These are being built on their own branches and are not on main: swimming and boats, aircraft, and the army at five stars.'),
     h('h2', {}, 'Controls'),
     h('p', {}, 'These are the default keys; most can be changed in the Controls menu.'),
     table(['Keyboard and mouse', 'Gamepad', 'Action'], [
@@ -83,6 +112,16 @@ try {
       ['T, M', 'd-pad up, Back', 'Phone, map'],
       ['P or Esc', 'Start', 'Pause and menus'],
       ['F5, F9, F11', '', 'Quick save, quick load, full screen'],
+    ]),
+    h('h3', {}, 'In the water and on boats'),
+    h('p', {}, 'C dives, Space comes up and climbs out, Shift swims faster. F boards a boat from a pontoon or out of the water, and gets off again. A boat steers like a car; under sail W and S work the sheet.'),
+    h('h3', {}, 'In an aircraft'),
+    h('p', {}, 'F gets in and out. In a plane in the air F jumps, and Space opens the parachute. On the ground W speeds a plane up and S brakes; once it is fast enough, S lifts it off.'),
+    compare(['Keyboard', 'Gamepad', 'Helicopter', 'Plane'], [
+      ['W, S', 'Left stick', 'Lean forwards, back', 'Nose down, up'],
+      ['A, D', 'Left stick', 'Lean left, right', 'Bank left, right'],
+      ['Q, E', 'LB, RB', 'Turn left, right', 'Rudder'],
+      ['Space, Shift', 'RT, LT', 'Up, down', 'More, less throttle'],
     ]),
     h('h2', { id: 'build' }, 'Build and package'),
     h('p', {}, 'There is no download. You need Rust (the version in rust-toolchain.toml is chosen automatically), Node 20 or newer, Git, and on Windows the MSVC build tools. On Linux you also need a C compiler, pkg-config and libudev-dev.'),
@@ -117,6 +156,9 @@ try {
       ['oc-sound', 'Effects, ambience and radio'],
       ['oc-figures', 'The drawn people and their movements'],
       ['oc-hideouts', 'Hideouts: guards, stealth, safes and loot'],
+      ['oc-water', 'Water, swimming, diving and boats'],
+      ['oc-air', 'Aircraft, the airfield and pads, parachute'],
+      ['oc-army', 'The army at five stars and its depot'],
     ]));
   ready();
 } catch (error) { fail(error, app); }
