@@ -214,7 +214,12 @@ try {
           await page.evaluate(() => Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => {}); })));
           const broken = await page.evaluate(() => [...document.images].filter(i => !i.naturalWidth).map(i => i.getAttribute('src')));
           if (broken.length) note('image', `not loaded: ${broken.join(', ')}`);
-          if (['versions', 'unity', 'bevy', 'transit', 'business', 'people', 'city', 'vehicles'].includes(name)) { await delay(600); await page.screenshot({ path: join(out, `${vpName}-${name}-full.png`), fullPage: true }); report.push(`${vpName}-${name}-full.png`); }
+          if (['versions', 'unity', 'bevy', 'transit', 'business', 'people', 'city', 'vehicles'].includes(name)) {
+            // at scale 1: a tall phone page at scale 2 is past Chrome's texture limit and the capture repeats itself
+            await page.setViewport({ ...viewport, deviceScaleFactor: 1 });
+            await delay(600); await page.screenshot({ path: join(out, `${vpName}-${name}-full.png`), fullPage: true }); report.push(`${vpName}-${name}-full.png`);
+            await page.setViewport(viewport);
+          }
           // canvases and the 3D viewer are shot as plain viewport captures (a full-page capture can blank a WebGL canvas)
           for (const [sel, label] of name === 'city' ? [['#map', 'map'], ['#rmap', 'rmap']] : name === 'vehicles' ? [['#vp', 'viewer']] : name === 'transit' ? [['#tmap', 'map']] : []) {
             await page.evaluate(q => document.querySelector(q)?.scrollIntoView({ block: 'center' }), sel);
