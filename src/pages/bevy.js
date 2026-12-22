@@ -69,7 +69,7 @@ try {
       'Swimming tires you and a breath lasts about half a minute. Climb out at ladders and jetties.',
       'The sea floor has wrecks, weed, fish and twelve things worth a dive. Bring one up and you are paid; after some days another lies there.',
       'A diving tank at the end of a pontoon makes your breath last four times as long. Some finds cannot be reached without it.',
-      'Nine boats: rowing boat, jet ski, airboat, open speedboat, rigid inflatable, sailing sloop, cabin cruiser, trawler and police launch.',
+      ['Nine boats, from a rowing boat to a police launch. ', h('a', { href: 'vehicles.html#bevy' }, 'Pictures of every vehicle')],
       'A rowing boat at the pontoon is yours from the start; taking somebody else’s boat is theft. A boat that takes in water can sink.',
       'With a weapon in hand, swimming puts it away; it comes back by itself.',
       'Passengers on a jet ski hold on.']),
@@ -85,7 +85,7 @@ try {
       fig('img/bevy-parachute.png', 'The player hanging under a parachute above the streets', 'Down by parachute after leaving a plane.'),
       fig('img/bevy-tower-roof.png', 'The player beside a red helicopter on a marked landing place on a high roof', 'On the roof of Sawgrass Tower.')),
     list([
-      'Seven aircraft: a light helicopter, the police helicopter, a light plane, a stunt plane, a twin cargo plane, a seaplane and an ultralight.',
+      ['Seven aircraft: two helicopters, four planes and an ultralight. ', h('a', { href: 'vehicles.html#bevy' }, 'See them all')],
       'The airfield is west of the city, at the end of the road through the fields. An ultralight that anybody may take stands in a field on the way.',
       'There is a helicopter for everybody on the pad at the bay, a seaplane at its dock on the quay, and more helicopters on the roofs of the hospital and the police station, with stairs from the street.',
       'Jump from a plane and open the parachute.']),

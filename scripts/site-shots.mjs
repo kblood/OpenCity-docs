@@ -20,6 +20,8 @@ const { chromeArgs } = await import(pathToFileURL(join(oc, 'scripts/lib/chrome-a
 const arg = (name, fallback) => process.argv.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? fallback;
 const out = resolve(arg('out', 'test-results/d1-site'));
 const only = arg('only', '').split(',').filter(Boolean);
+// --viewports=phone takes one width only, for a quick look on a busy machine
+const sizes = arg('viewports', '').split(',').filter(Boolean);
 const chromePath = process.env.CHROME_PATH ?? (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
 mkdirSync(out, { recursive: true });
 
@@ -46,10 +48,14 @@ const VIEWPORTS = [['desktop', { width: 1440, height: 900, deviceScaleFactor: 1 
 const PAGES = ['index', 'versions', 'unity', 'bevy', 'animations', 'animation-system', 'animals', 'weapons', 'vehicles', 'transit', 'business', 'people', 'radio', 'city', 'docs', 'systems', 'credits'];
 const problems = [], report = [];
 
-const browser = await puppeteer.launch({ executablePath: chromePath, headless: true, args: chromeArgs({ extra: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox'] }) });
+const browser = await puppeteer.launch({ executablePath: chromePath, headless: true, timeout: 900000, protocolTimeout: 600000, args: chromeArgs({ extra: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox'] }) });
+let first = true;
 try {
-  for (const [vpName, viewport] of VIEWPORTS) {
-    const page = await browser.newPage();
+  for (const [vpName, viewport] of VIEWPORTS.filter(([n]) => !sizes.length || sizes.includes(n))) {
+    // on a loaded machine newPage gives up after 30 s: the first width uses the tab the browser opened with
+    const page = (first ? (await browser.pages())[0] : null) ?? await browser.newPage();
+    first = false;
+    page.setDefaultTimeout(600000);
     await page.setViewport(viewport);
     let tag = '';
     const note = (kind, text) => { if (problems.length > 60) return; problems.push({ vp: vpName, page: tag, kind, text }); console.log(`PROBLEM [${vpName} ${tag}] ${kind}: ${text}`); };
@@ -60,8 +66,8 @@ try {
     const shot = async name => { await page.screenshot({ path: join(out, `${vpName}-${name}.png`) }); report.push(`${vpName}-${name}.png`); };
     const open = async (name, hash = '') => {
       tag = name + hash;
-      await page.goto(`${base}${name}.html${hash}`, { waitUntil: 'load', timeout: 60000 });
-      await page.waitForFunction(() => document.body.dataset.ready, { timeout: 90000, polling: 100 });
+      await page.goto(`${base}${name}.html${hash}`, { waitUntil: 'load', timeout: 180000 });
+      await page.waitForFunction(() => document.body.dataset.ready, { timeout: 180000, polling: 100 });
       if (await page.evaluate(() => document.body.dataset.ready) === 'error') note('page', `${name} reported a load error`);
     };
     const overflow = async () => {
@@ -80,7 +86,7 @@ try {
         if (name === 'animations') {
           const sv = () => page.evaluate(() => document.querySelector('#scene-vp').scrollIntoView({ block: 'center' }));
           await open('animations', '#scene:theft-driver');
-          await page.waitForFunction(() => window.__scene, { timeout: 90000, polling: 100 });
+          await page.waitForFunction(() => window.__scene, { timeout: 180000, polling: 100 });
           await delay(1500);
           await sv(); await shot('animations-theft-approach');
           // mid pull-out: wait for the paired 'jack' clip, let it play a moment, freeze, then look from the door
@@ -166,6 +172,21 @@ try {
           await page.click('#a-kneel');
           await delay(5000);
           await sva(); await shot('animals-dog');
+          // the Bevy section: every picture must load; shot from its top, then the whole page
+          await page.evaluate(() => document.querySelector('#bevy')?.scrollIntoView());
+          await delay(500);
+          await shot('animals-bevy');
+          await page.evaluate(() => Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => {}); })));
+          const gone = await page.evaluate(() => [...document.images].filter(i => !i.naturalWidth).map(i => i.getAttribute('src')));
+          if (gone.length) note('image', `not loaded: ${gone.join(', ')}`);
+          await page.setViewport({ ...viewport, deviceScaleFactor: 1 });
+          await delay(600);
+          const high = await page.evaluate(() => document.documentElement.scrollHeight);
+          for (let k = 0; k * 16000 < high; k++) {
+            const file = `${vpName}-animals-full${k ? `-${k + 1}` : ''}.png`;
+            await page.screenshot({ path: join(out, file), captureBeyondViewport: true, clip: { x: 0, y: k * 16000, width: viewport.width, height: Math.min(16000, high - k * 16000) } }); report.push(file);
+          }
+          await page.setViewport(viewport);
           await overflow();
         } else if (name === 'weapons') {
           await open('weapons');
@@ -176,9 +197,9 @@ try {
           const demos = (arg('demos', 'kestrel,tern,dagger,bat,pip')).split(',');
           for (const id of demos) {
             tag = `weapons demo ${id}`;
-            await page.goto(`${base}weapons.html?demo#${id}`, { waitUntil: 'load', timeout: 60000 });
+            await page.goto(`${base}weapons.html?demo#${id}`, { waitUntil: 'load', timeout: 180000 });
             await page.reload({ waitUntil: 'load' });
-            await page.waitForFunction(i => window.__wdemo && document.body.dataset.demo === i, { timeout: 90000, polling: 100 }, id);
+            await page.waitForFunction(i => window.__wdemo && document.body.dataset.demo === i, { timeout: 180000, polling: 100 }, id);
             const focus = () => page.evaluate(() => document.querySelector('#wd-vp').scrollIntoView({ block: 'center' }));
             const w = fn => page.waitForFunction(fn, { timeout: 45000, polling: 40 }).catch(async e => { console.log('wait failed', id, JSON.stringify(await page.evaluate(() => ({ s: window.__wdemo.state(), phase: window.__wdemo.phase, d: Object.keys(window.__wdemo.descriptor ?? {}) })))); throw e; });
             await focus();
@@ -217,7 +238,13 @@ try {
           if (['versions', 'unity', 'bevy', 'transit', 'business', 'people', 'city', 'vehicles'].includes(name)) {
             // at scale 1: a tall phone page at scale 2 is past Chrome's texture limit and the capture repeats itself
             await page.setViewport({ ...viewport, deviceScaleFactor: 1 });
-            await delay(600); await page.screenshot({ path: join(out, `${vpName}-${name}-full.png`), fullPage: true }); report.push(`${vpName}-${name}-full.png`);
+            await delay(600);
+            // past 16384 px the same happens at scale 1, so a taller page is shot in parts: -full.png, -full-2.png
+            const tall = await page.evaluate(() => document.documentElement.scrollHeight), PART = 16000;
+            for (let k = 0; k * PART < tall; k++) {
+              const file = `${vpName}-${name}-full${k ? `-${k + 1}` : ''}.png`;
+              await page.screenshot({ path: join(out, file), captureBeyondViewport: true, clip: { x: 0, y: k * PART, width: viewport.width, height: Math.min(PART, tall - k * PART) } }); report.push(file);
+            }
             await page.setViewport(viewport);
           }
           // canvases and the 3D viewer are shot as plain viewport captures (a full-page capture can blank a WebGL canvas)
@@ -229,6 +256,14 @@ try {
             if (blank) note('canvas', `${sel} is ${blank}`);
           }
           if (name === 'vehicles') {
+            // the Bevy fleet's viewer loads only when a card asks for it: open a boat and an aircraft
+            for (const id of ['tern_sloop', 'kestrel_heli']) {
+              await page.evaluate(n => document.querySelector(`#bevy-${n} button`)?.click(), id);
+              await page.waitForFunction(n => document.querySelector('#bevy-vp')?.dataset.shown === n, { timeout: 180000, polling: 200 }, id);
+              await page.evaluate(() => document.querySelector('#bevy-vp').scrollIntoView({ block: 'center' }));
+              await delay(1500);
+              await page.screenshot({ path: join(out, `${vpName}-vehicles-bevy-${id}.png`) }); report.push(`${vpName}-vehicles-bevy-${id}.png`);
+            }
             // every car in the picker gets its own viewer shot
             const count = await page.evaluate(() => document.querySelectorAll('#picker button').length);
             for (let i = 0; i < count; i++) {

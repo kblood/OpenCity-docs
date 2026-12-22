@@ -282,6 +282,7 @@ const round = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
 
 // ---------------------------------------------------------------------------------------------------- site images
 if (existsSync(D('content/img'))) for (const name of readdirSync(D('content/img'))) copy(D('content/img', name), `img/${name}`);
+for (const name of readdirSync(D('content/models/bevy'))) copy(D('content/models/bevy', name), `models/bevy/${name}`);
 
 // ---------------------------------------------------------------------------------------------------- docs
 const DOC_SKIP = new Set(['evidence']);
@@ -409,6 +410,9 @@ log(`${unique.length} documents`);
   const otherPins = JSON.parse(readFileSync(join(here, 'versions.lock.json'), 'utf8'));
   versionShots('unity-shots', 'Pictures of the Unity version', otherPins.unity, 'Screenshots from the test runs kept in the OpenCityUnity repository. No Unity Asset Store content.', ['unity-walk.jpg', 'unity-shelter.jpg', 'unity-motorcycle.jpg', 'unity-mission.jpg']);
   versionShots('bevy-shots', 'Pictures of the Bevy version', otherPins.bevy, 'Screenshots of the Bevy version. The city and car models are MIT, textures and lettering are drawn by its own code.', ['bevy-driving.png', 'bevy-motorbike.png', 'bevy-helicopter.png', 'bevy-hideout.png', 'bevy-downtown.png', 'bevy-sloop.png', 'bevy-pontoon.png', 'bevy-diving.png', 'bevy-airboat.png', 'bevy-over-city.png', 'bevy-seaplane.png', 'bevy-parachute.png', 'bevy-tower-roof.png', 'bevy-army.png', 'bevy-depot.png', 'bevy-police-boat.png', 'bevy-police-boat-taken.png', 'bevy-jetski.png']);
+  const bevyModels = readdirSync(join(here, 'content/models/bevy')).filter(f => f !== 'LICENSE.txt');
+  groups.push({ id: 'bevy-vehicles', title: 'Vehicle models and pictures of the Bevy version', summary: 'Meshes and skins from OpenCityBevy (made there from numbers by its own scripts, no outside model or texture; MIT), stored here with the paint colour applied. The pictures on the vehicles page are drawn from them.',
+    licences: { MIT: bevyModels.length }, url: otherPins.bevy.repo, rows: bevyModels.map(file => ({ file: `models/bevy/${file}`, kind: 'vehicle', licence: 'MIT', author: 'OpenCity', source: otherPins.bevy.repo })) });
   const assetLic = readJson(R('public/avatar-assets/asset_licenses.json'));
   writeData('credits.json', { groups, avatarAssets: { count: assetLic.length, licences: countBy(assetLic, a => a.license) },
     code: 'OpenCity and GameSystems code: MIT. CharacterCreator: MIT snapshot (see LICENSE-NOTES).' });

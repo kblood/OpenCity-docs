@@ -1,5 +1,6 @@
 import { chrome, $, h, getJSON, url, fmt, ready, fail } from '../common.js';
 import { createViewer, loadGLB, disposeObject } from '../viewer.js';
+import { bevyFleet } from './bevy-fleet.js';
 
 chrome('vehicles');
 const app = $('#app');
@@ -7,19 +8,26 @@ const app = $('#app');
 const DISTRICT_LABEL = { downtown: 'Downtown (Ledger Heights)', suburbs: 'Suburbs', docks: 'Docks', industrial: 'Industrial', park: 'Park', highway: 'Highway' };
 const PLANNED = [
   ['Cars', 'Four platforms: P1 compact, P2 midsize, P3 body-on-frame, P4 truck (the Tolvan box truck is the first P4). New car bodies cut into real parts (doors, bonnet, glass panes, lamps, wheels with brakes).', 'A new car body (A8) and new paint, metal and glass materials (M1-E, in progress for 0.3) come first.'],
-  ['Motorcycles', 'Sport, cruiser and dirt, with lean, rider poses and their own dynamics.', 'Spec only.'],
-  ['Bicycles', 'City, road and BMX, with pedalling poses.', 'Spec only.'],
-  ['Boats', 'A planing runabout and a displacement launch, built on the game\'s water.', 'Spec only.'],
-  ['Helicopters', 'A light utility helicopter with an arcade-to-sim assist. The police helicopter that exists today is a scripted prop with no flight model.', 'Spec only.'],
-  ['Small planes', 'A light single-prop plane; jets later.', 'Spec only.'],
+  ['Motorcycles', 'Sport, cruiser and dirt, with lean, rider poses and their own dynamics.', 'Not in the web version. In Unity and Bevy.'],
+  ['Bicycles', 'City, road and BMX, with pedalling poses.', 'Not in the web version. One in Unity.'],
+  ['Boats', 'A planing runabout and a displacement launch, built on the game\'s water.', 'Not in the web version. Nine in Bevy.'],
+  ['Helicopters', 'A light utility helicopter with an arcade-to-sim assist. The police helicopter that exists today is a scripted prop with no flight model.', 'Cannot be flown in the web version. Flyable in Bevy.'],
+  ['Small planes', 'A light single-prop plane; jets later.', 'Not in the web version. In Bevy.'],
   ['Bus and rail', 'The city bus is in the game (see Public transport). Metro trains run on the legacy city line but cannot be driven; a proper rail line is not built.', 'Bus drivable; trains scenery only.'],
 ];
+function versions() {
+  const rows = [
+    ['Six cars and trucks', 'yes', 'yes', 'yes'], ['City bus', 'yes', 'no', 'no'], ['Police, ambulance, fire and goods vehicles of their own', 'reuse the six cars', 'no', 'yes'],
+    ['Motorbikes', 'no', 'one, and a bicycle', 'two'], ['Boats', 'no', 'no', 'nine'], ['Aircraft', 'police helicopter, not flyable', 'police helicopter, not flyable', 'seven, flyable'], ['Army vehicles', 'no', 'no', 'four']];
+  return h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['', 'Web', 'Unity', 'Bevy'].map(t => h('th', {}, t)))),
+    h('tbody', {}, rows.map(([name, ...cells]) => h('tr', {}, h('th', {}, name), cells.map(c => h('td', {}, c)))))));
+}
 function roadmap(data) {
   const label = Object.fromEntries(data.vehicles.map(v => [v.id, v.label]));
   const mix = data.mix ?? {};
   const row = (name, list) => { const total = list.reduce((n, [, w]) => n + w, 0); return h('tr', {}, h('th', {}, name), h('td', {}, list.map(([id, w]) => `${label[id] ?? id} ${Math.round(w / total * 100)}%`).join(', '))); };
   return [
-    h('h2', {}, 'In the game now'),
+    h('h2', {}, 'The web version: in the game now'),
     h('p', {}, h('span', { class: 'pill good' }, 'playable'), ` Six cars and trucks you can enter and drive, plus a city bus you can ride and, on a bus shift, drive. ${data.vehicles.map(v => v.label).join(', ')}. The Halden SUV is also the police car and, in cream paint, the ambulance; the Tolvan box truck is also the fire truck. Every one has opening doors, a bonnet and a boot or tailgate where it has them, damage and a physical driving model (specs further down).`),
     h('p', {}, h('span', { class: 'pill' }, 'removed'), ' The Aster Sedan, the earlier default car, has been taken out of the game. The Mote Hatch is the default player car now, and a saved game that had an Aster loads it as a Mote.'),
     mix.traffic ? h('div', { class: 'panel' }, h('h3', {}, 'What the traffic is made of'), h('p', { class: 'muted small' }, 'Share of ambient cars by model, from the game\'s catalog. The default mix is used downtown and in the other districts; these districts have their own.'),
@@ -40,10 +48,10 @@ function roadmap(data) {
     h('div', { class: 'panel' }, h('h3', {}, 'The next car body: P1 sedan (look approved)'),
       h('p', {}, h('span', { class: 'pill good' }, 'look approved'), ' The owner approved the look of the P1 sedan on 2026-12-09, so the method used to build it (a Blender car kit, carkit) is now the way new bodies are made. The model is an engine-neutral glTF export with three levels of detail (about 100k, 45k and 8k triangles), cut panels, hinged doors, bonnet and boot lid, and named lamp and trim slots that the paint and glass materials read. The kit also gained optional boot-lid tail lamps and a lamp set for the far-away impostor.'),
       h('p', { class: 'muted small' }, 'It is not in the game yet: nothing spawns the P1 sedan, and you cannot drive it. Putting it into the city is the next vehicle step, after the Planned table below. Source: docs/M0_SURFACING_NOTES.md.')),
-    h('h2', {}, 'Planned'),
-    h('p', { class: 'muted' }, 'From the vehicle system direction (docs/VEHICLE_SYSTEM_DIRECTION_2026-12.md) and the M0 specification notes. This is a plan. Nothing in this table can be driven yet, and there is no named model list beyond the six cars above.'),
+    h('h2', {}, 'Planned for the web version'),
+    h('p', { class: 'muted' }, 'From the vehicle system direction (docs/VEHICLE_SYSTEM_DIRECTION_2026-12.md) and the M0 specification notes. This is the web version\'s plan. Apart from the city bus, nothing in this table can be driven there, and it has no named model list beyond the six cars above.'),
     h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['Class', 'Plan', 'Status'].map(t => h('th', {}, t)))),
-      h('tbody', {}, PLANNED.map(r => h('tr', {}, h('th', {}, r[0]), h('td', {}, r[1]), h('td', {}, h('span', { class: r[2].startsWith('Buses') ? 'pill warn' : 'pill' }, r[2]))))))),
+      h('tbody', {}, PLANNED.map(r => h('tr', {}, h('th', {}, r[0]), h('td', {}, r[1]), h('td', {}, h('span', { class: r[2].startsWith('Bus') ? 'pill warn' : 'pill' }, r[2]))))))),
     h('p', { class: 'muted small' }, 'Build order set by the project: a car hero vehicle first, then motorcycle and bicycle, then boat, then helicopter and plane. Damage that changes handling and a garage that stores any number of owned vehicles are requirements of the plan. Done so far: the M0 specification (schemas, validators and a parameter evaluator for eight classes: car, motorcycle, bicycle, boat, helicopter, plane, bus, rail) lives in GameSystems; it describes vehicles, it does not drive any.'),
     h('p', {}, h('a', { class: 'btn', href: 'docs.html#/VEHICLE_SYSTEM_DIRECTION_2026-12' }, 'Vehicle system direction'), ' ', h('a', { class: 'btn', href: 'docs.html#/M0_SPECS_NOTES' }, 'M0 specs notes'), ' ', h('a', { class: 'btn', href: 'docs.html#/milestones/0.3' }, 'Milestone 0.3')),
     h('h2', {}, 'The six cars in detail'),
@@ -55,7 +63,12 @@ try {
   const { vehicles, paints } = data;
   app.replaceChildren(
     h('h1', {}, 'Vehicles'),
-    h('p', { class: 'lede' }, `${vehicles.length} original, drivable vehicle models with a tintable paint material, opening doors, hood and tailgate, and a physical driving model. Specs come straight from each model's vehicle.json.`),
+    h('p', { class: 'lede' }, 'Every vehicle in the three versions of the game: cars, motorbikes, boats and aircraft, with police and army craft.'),
+    versions(),
+    h('p', {}, h('a', { class: 'btn', href: '#bevy' }, 'All Bevy vehicles'), ' ', h('a', { class: 'btn', href: '#picker' }, 'The six cars in 3D with full specs')),
+    ...bevyFleet(),
+    h('h2', {}, 'The web version'),
+    h('p', {}, `${vehicles.length} original, drivable car models with a tintable paint material, opening doors, hood and tailgate, and a physical driving model. The specs further down come straight from each model's vehicle.json.`),
     h('p', { class: 'muted small' }, 'The viewer loads the lower level of detail the game uses at mid range (LOD1) to keep this page light. The in-game close-up models have up to 155,000 triangles.'),
     ...roadmap(data),
     h('div', { class: 'panel' }, h('h3', {}, 'Paint, glass and crash marks (M1-E)'),
