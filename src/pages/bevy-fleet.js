@@ -122,6 +122,7 @@ export function bevyFleet() {
   return [
     h('h2', { id: 'bevy' }, 'The Bevy version: all vehicles'),
     h('p', {}, 'Pictures are drawn from the game’s own models in one paint colour each; the game paints cars in several. Top speed and seats are the figures in the game’s vehicle data. The models are our own work (MIT).'),
+    h('p', {}, 'E behind a standing car opens its boot: what is in it can be taken, and a box from a hideout put in. At your own car, R changes into the clothes it carries. The workshop’s second paint colour also covers the stripes the Brannock comes with.'),
     ...FLEET.flatMap(([group, note, list]) => [h('h3', {}, `${group} (${list.length})`), h('p', { class: 'muted' }, note), h('div', { class: 'shots' }, list.map(card))]),
     holder,
   ];
