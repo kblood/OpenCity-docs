@@ -48,7 +48,7 @@ const VIEWPORTS = [['desktop', { width: 1440, height: 900, deviceScaleFactor: 1 
 const PAGES = ['index', 'versions', 'unity', 'bevy', 'roadmap', 'animations', 'animation-system', 'animals', 'weapons', 'vehicles', 'transit', 'business', 'people', 'radio', 'city', 'docs', 'systems', 'credits'];
 const problems = [], report = [];
 
-const browser = await puppeteer.launch({ executablePath: chromePath, headless: true, timeout: 900000, protocolTimeout: 600000, args: chromeArgs({ extra: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox'] }) });
+const browser = await puppeteer.launch({ executablePath: chromePath, headless: true, timeout: 900000, protocolTimeout: 600000, args: chromeArgs({ extra: ['--autoplay-policy=no-user-gesture-required', '--mute-audio', '--no-sandbox'] }) });
 let first = true;
 try {
   for (const [vpName, viewport] of VIEWPORTS.filter(([n]) => !sizes.length || sizes.includes(n))) {
@@ -165,12 +165,14 @@ try {
           await sva(); await shot('animals-idle');
           await sva();
           await page.click('#a-run');
-          await page.waitForFunction(() => window.__animals.sim.agent.state === 'flee', { timeout: 30000, polling: 50 }).catch(() => note('animals', 'the cat did not flee from a runner'));
+          await sva(); // on a narrow screen the click scrolls the view away, and the sandbox stands still while unseen
+          await page.waitForFunction(() => window.__animals.sim.agent.state === 'flee', { timeout: 30000, polling: 50 }).catch(async () => note('animals', `the cat did not flee from a runner ${await page.evaluate(() => { const { sim, px, mode } = window.__animals, c = sim.agent, v = document.querySelector('.viewport').getBoundingClientRect(); return JSON.stringify({ t: +sim.t.toFixed(2), mode: sim.mode, state: c.state, d: +Math.hypot(c.x - px.x, c.z - px.z).toFixed(2), viewTop: Math.round(v.top), viewBottom: Math.round(v.bottom), innerHeight, hidden: document.hidden }); })}`));
           await delay(700);
           await sva(); await shot('animals-flee');
           await page.select('#species', 'dog');
           await delay(2500);
           await page.click('#a-kneel');
+          await sva();
           await delay(5000);
           await sva(); await shot('animals-dog');
           // the Bevy section: every picture must load; shot from its top, then the whole page

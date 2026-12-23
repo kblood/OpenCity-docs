@@ -60,7 +60,8 @@ export function createViewer(container, { floor = true, exposure = 1, fov = 38 }
   }
   const observer = new ResizeObserver(resize);
   observer.observe(container);
-  const intersect = new IntersectionObserver(entries => { visible = entries[0].isIntersecting; if (visible) dirty = true; });
+  // the newest entry: one batch can hold both 'out of view' and 'back again'
+  const intersect = new IntersectionObserver(entries => { visible = entries.at(-1).isIntersecting; if (visible) dirty = true; });
   intersect.observe(container);
   controls.addEventListener('change', () => { dirty = true; });
 
