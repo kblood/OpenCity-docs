@@ -8,13 +8,13 @@
   "bevy": {
     "repo": "https://github.com/kblood/OpenCityBevy",
     "branch": "main",
-    "sha": "d40a3eb25edbe7135d14b66f061c490c0e15340c",
+    "sha": "919bd718d8476b5e570782212a6b7eec352a02cd",
     "date": "2026-12-23"
   },
   "bevyPort": {
     "repo": "https://github.com/kblood/OpenCityBevy",
     "branch": "main",
-    "sha": "d40a3eb25edbe7135d14b66f061c490c0e15340c",
+    "sha": "919bd718d8476b5e570782212a6b7eec352a02cd",
     "date": "2026-12-23"
   }
 }

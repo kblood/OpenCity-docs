@@ -9,6 +9,7 @@
     "the view from the driver's seat has a real wheel, hands and instruments",
     "the helicopter in one story mission follows its target as it should",
     "no known fault stops the player, a car or an ambulance for good",
+    "traffic gets past a standing ambulance, fire engine or tow truck",
     "every play script passes, or its failure is explained"
    ]
   },

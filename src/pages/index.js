@@ -43,7 +43,7 @@ try {
     status(),
     h('p', { class: 'muted small' }, h('a', { href: 'versions.html' }, 'Compare the three versions')),
     h('h2', {}, 'The plan'),
-    h('p', {}, `A version number is 0.<milestone>.<build>, where the build is the number of the owner build; it starts at 0.5 because the web version used 0.2 and had 0.3 and 0.4 planned. The first build with such a number is play-28, as 0.5.28. Milestone ${road.open} is the open one.`),
+    h('p', {}, `A version number is 0.<milestone>.<build>, where the build is the number of the owner build; it starts at 0.5 because the web version used 0.2 and had 0.3 and 0.4 planned. The first build with such a number is 0.5.28 (play-28). Milestone ${road.open} is the open one.`),
     table(['Milestone', 'About', 'State'], road.milestones.map(m => [m.v, m.about, m.v === road.open ? 'open' : 'planned'])),
     h('div', { class: 'panel' }, h('h3', {}, `${open.v} is done when`), list(open.done)),
     h('p', {}, h('a', { href: 'roadmap.html' }, 'What finishes the other milestones, and all builds so far')),
