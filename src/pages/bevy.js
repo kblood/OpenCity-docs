@@ -106,6 +106,9 @@ try {
       'Bus driver: take a bus at the depot by Lake Road or one standing ready in the street, and press E to start a shift. Stop beside the shelter, work the doors, keep to the timetable and brake gently, or passengers get off.',
       'Play again: the phone lists finished missions. They pay nothing, change nothing and can be left at any time.',
       'Your own car: Ivo Dunnet, in your contacts, brings it to the kerb near you for $60. Not with the police after you, and not on an island.']),
+    h('div', { class: 'shots two' },
+      fig('img/bevy-bicycle.png', 'The player astride a green bicycle at a stand marked with a bicycle sign', 'At a bicycle stand.'),
+      fig('img/bevy-bus-shift.png', 'A city bus numbered 10 standing by a bus shelter with the prompt to close the doors', 'A shift as bus driver.')),
     h('h2', {}, 'On and under the water'),
     h('p', {}, 'You can swim, dive and take boats out on the bay and the lake.'),
     h('div', { class: 'shots two' },
@@ -223,7 +226,7 @@ try {
     h('h3', {}, 'Known limits'),
     list([
       'The story missions have not been played from start to end yet.',
-      'The last full test count we have, from play-16, is 1903 passed and 0 failed.',
+      'The last full test run had 2042 tests passed, 0 failed and 2 ignored, with format and lint checks clean. In the play run, 33 of 39 scripts passed, with no crashes.',
       'The ambulance, the cab, the fire engine and the tow truck can get stuck in traffic.',
       'In first person in a car, the left front pillar hides much of the view. It is being repaired.',
       'In first person there are no hands on the controls of an aeroplane yet.',
