@@ -45,7 +45,7 @@ if (!base) throw new Error('give --base=<url> or --dir=<dist-site>');
 if (!base.endsWith('/')) base += '/';
 
 const VIEWPORTS = [['desktop', { width: 1440, height: 900, deviceScaleFactor: 1 }], ['laptop', { width: 1280, height: 800, deviceScaleFactor: 1 }], ['phone', { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]];
-const PAGES = ['index', 'versions', 'unity', 'bevy', 'animations', 'animation-system', 'animals', 'weapons', 'vehicles', 'transit', 'business', 'people', 'radio', 'city', 'docs', 'systems', 'credits'];
+const PAGES = ['index', 'versions', 'unity', 'bevy', 'roadmap', 'animations', 'animation-system', 'animals', 'weapons', 'vehicles', 'transit', 'business', 'people', 'radio', 'city', 'docs', 'systems', 'credits'];
 const problems = [], report = [];
 
 const browser = await puppeteer.launch({ executablePath: chromePath, headless: true, timeout: 900000, protocolTimeout: 600000, args: chromeArgs({ extra: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox'] }) });
@@ -236,7 +236,7 @@ try {
           await page.evaluate(() => Promise.all([...document.images].map(i => { i.loading = 'eager'; return i.decode().catch(() => {}); })));
           const broken = await page.evaluate(() => [...document.images].filter(i => !i.naturalWidth).map(i => i.getAttribute('src')));
           if (broken.length) note('image', `not loaded: ${broken.join(', ')}`);
-          if (['versions', 'unity', 'bevy', 'transit', 'business', 'people', 'city', 'vehicles'].includes(name)) {
+          if (['index', 'roadmap', 'versions', 'unity', 'bevy', 'transit', 'business', 'people', 'city', 'vehicles'].includes(name)) {
             // at scale 1: a tall phone page at scale 2 is past Chrome's texture limit and the capture repeats itself
             await page.setViewport({ ...viewport, deviceScaleFactor: 1 });
             await delay(600);

@@ -2,6 +2,16 @@
 import { h, getJSON } from './common.js';
 
 export const getPins = () => getJSON('versions.json');
+// Builds up to play-26 go by their play names; from the next one the number is 0.<milestone>.<build>.
+export const buildName = b => (b.n >= 27 ? `0.${b.milestone ?? 5}.${b.n}` : `play-${b.n}`);
+export const pinnedBuild = (builds, pin) => builds.find(b => pin.sha.startsWith(b.commit)) ?? builds[0];
+export const STATUS = [
+  ['Bevy', 'bevy.html', 'active', 'The game being developed. All new work goes here.'],
+  ['Web', 'index.html#web', 'maintenance only', 'The first version. Still playable in the browser; no new features.'],
+  ['Unity', 'unity.html', 'paused', 'Not developed at the moment. Not dropped.'],
+];
+export const status = () => h('div', { class: 'cols' }, STATUS.map(([name, href, state, text]) => h('div', { class: 'panel' },
+  h('h3', {}, h('a', { href }, name), ' ', h('span', { class: state === 'active' ? 'pill' : 'pill warn' }, state)), h('p', {}, text))));
 export const short = sha => String(sha).slice(0, 7);
 export const commitLink = pin => h('a', { href: `${pin.repo}/commit/${pin.sha}` }, short(pin.sha));
 export const describes = (pin, name) => h('p', { class: 'muted small' }, `This page describes ${name} ${pin.branch} at `, commitLink(pin), ` (${pin.date}).`);

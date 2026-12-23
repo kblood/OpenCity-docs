@@ -1,14 +1,15 @@
-import { chrome, $, h, fail, ready } from '../common.js';
-import { getPins, describes, commitLink, fig, table, compare, list, code } from '../versions.js';
+import { chrome, $, h, getJSON, fail, ready } from '../common.js';
+import { getPins, describes, buildName, pinnedBuild, commitLink, fig, table, compare, list, code } from '../versions.js';
 
-chrome('versions');
+chrome('bevy');
 const app = $('#app');
 try {
-  const { bevy } = await getPins();
+  const [{ bevy }, builds] = await Promise.all([getPins(), getJSON('builds.json')]);
   app.replaceChildren(
     h('h1', {}, 'Bevy version'),
-    h('p', { class: 'lede' }, 'The OpenCity game in Rust with the Bevy 0.20.1 engine, drawn in a pixelated low-resolution 3D style. It started as an experiment and is now being ported in full.'),
-    h('p', {}, h('span', { class: 'pill warn' }, 'in progress'), ' The joined game is on main: one playable city with traffic, police, the army, boats and aircraft, public transport, a wetland and islands, animals, a farm, stables, a zoo, hunting, a dog of your own, jobs, hideouts, shops and homes to buy, rooms to walk into, and the whole story in four acts. The story missions have not yet been played from start to end.'),
+    h('p', { class: 'lede' }, 'The OpenCity game in Rust with the Bevy 0.20.1 engine, drawn in a pixelated low-resolution 3D style. This is the current game: all new development happens here. The web version gets maintenance only and Unity is paused.'),
+    h('p', {}, h('b', {}, `Newest owner build: ${buildName(pinnedBuild(builds, bevy))}`), `, ${bevy.date}. There is no download: `, h('a', { href: '#build' }, 'build it from source'), '. ', h('a', { href: 'roadmap.html' }, 'Plan and build history'), '.'),
+    h('p', {}, h('span', { class: 'pill' }, 'in development'), ' The joined game is on main: one playable city with traffic, police, the army, boats and aircraft, public transport, a wetland and islands, animals, a farm, stables, a zoo, hunting, a dog of your own, jobs, hideouts, shops and homes to buy, rooms to walk into, and the whole story in four acts. The story missions have not yet been played from start to end.'),
     describes(bevy, 'OpenCityBevy'),
     h('h2', {}, 'The look'),
     h('p', {}, 'The picture is rendered at 320x180, 480x270 or 640x360 and scaled up, with vertex wobble and dithering that can be switched off. Surface textures, clouds, water, the walking figure, lamps and trees are drawn by code, the cars are low-poly conversions, and the HUD uses its own 5x7 bitmap font.'),

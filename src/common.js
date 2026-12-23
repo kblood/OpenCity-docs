@@ -29,7 +29,7 @@ export const REPO = 'https://github.com/kblood/OpenCity';
 export const DOCS_REPO = 'https://github.com/kblood/OpenCity-docs';
 export const PLAY = 'https://www.dionysus.dk/webxr/OpenCity/';
 const PAGES = [
-  ['index.html', 'Home', 'home'], ['versions.html', 'Versions', 'versions'], ['animations.html', 'Animations', 'animations'], ['animation-system.html', 'How animation works', 'animation-system'], ['animals.html', 'Animals', 'animals'], ['weapons.html', 'Weapons', 'weapons'],
+  ['index.html', 'Home', 'home'], ['bevy.html', 'Bevy', 'bevy'], ['roadmap.html', 'Plan', 'roadmap'], ['versions.html', 'Versions', 'versions'], ['animations.html', 'Animations', 'animations'], ['animation-system.html', 'How animation works', 'animation-system'], ['animals.html', 'Animals', 'animals'], ['weapons.html', 'Weapons', 'weapons'],
   ['vehicles.html', 'Vehicles', 'vehicles'], ['transit.html', 'Transport', 'transit'], ['business.html', 'Shops', 'business'], ['people.html', 'People', 'people'], ['radio.html', 'Radio', 'radio'], ['city.html', 'City', 'city'],
   ['docs.html', 'Docs', 'docs'], ['systems.html', 'Systems', 'systems'], ['credits.html', 'Credits', 'credits'],
 ];
@@ -55,7 +55,7 @@ export function chrome(active) {
     h('a', { href: REPO }, 'GitHub'), h('a', { href: 'credits.html' }, 'Credits and licences'),
     h('a', { href: 'docs.html#/SITE' }, 'About this site'), h('a', { href: DOCS_REPO }, 'Site source'), h('span', { id: 'buildinfo' })));
   document.body.prepend(header);
-  if (active !== 'versions' && active !== 'credits') header.after(h('div', { class: 'wrap versionline muted small' }, 'These pages describe the web version of OpenCity. There are also ', h('a', { href: 'unity.html' }, 'Unity'), ' and ', h('a', { href: 'bevy.html' }, 'Bevy'), ' versions: ', h('a', { href: 'versions.html' }, 'compare them'), '.'));
+  if (!['home', 'bevy', 'roadmap', 'versions', 'unity', 'credits'].includes(active)) header.after(h('div', { class: 'wrap versionline muted small' }, 'Unless it says otherwise, this page is about the web version, which gets maintenance only. The game being developed is the ', h('a', { href: 'bevy.html' }, 'Bevy version'), '; ', h('a', { href: 'unity.html' }, 'Unity'), ' is paused. ', h('a', { href: 'versions.html' }, 'Compare them'), '.'));
   document.body.append(footer);
   getJSON('build.json').then(b => { const info = $('#buildinfo'); info.append(`Built ${b.builtAt}. Docs `, h('a', { href: `${DOCS_REPO}/commit/${b.commit}` }, b.commit || 'dev'), ' on OpenCity ', h('a', { href: `${REPO}/commit/${b.opencity}` }, String(b.opencity).slice(0, 7))); }).catch(() => {});
 }

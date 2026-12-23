@@ -207,3 +207,7 @@ table.kv td { font-family: var(--mono); padding: 3px 0; }
 .shots.small { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
 .shots.small img { aspect-ratio: 3 / 2; object-fit: contain; image-rendering: pixelated; }
 .shots.small h3 { margin: 8px 0 4px; font-size: 1rem; }
+.btnrow .btn { display: inline-block; margin-bottom: 8px; }
+.builds td, .builds th { vertical-align: top; }
+.builds th:first-child, .builds tbody th, .builds td:nth-child(2) { white-space: nowrap; }
+@media (max-width: 700px) { .builds td, .builds th { padding: 6px 5px; font-size: .82rem; } }

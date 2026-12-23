@@ -1,5 +1,5 @@
 import { chrome, $, h, fail, ready, REPO, PLAY } from '../common.js';
-import { getPins, short, commitLink, fig, compare } from '../versions.js';
+import { getPins, short, commitLink, fig, compare, status } from '../versions.js';
 
 chrome('versions');
 const app = $('#app');
@@ -10,18 +10,21 @@ try {
   app.replaceChildren(
     h('h1', {}, 'Versions of the game'),
     h('p', { class: 'lede' }, 'OpenCity exists as three programs. They share the city, which is made by one generator in the web version and exported for the other two. They do not share progress: what one version can do, another may not.'),
+    h('h2', {}, 'Status of the three versions'),
+    status(),
+    h('h2', {}, 'Side by side'),
     h('div', { class: 'shots' },
       fig('img/real-high-street.jpg', 'A high street in the web version', 'Web: three.js in the browser.'),
       fig('img/unity-walk.jpg', 'The player on a sidewalk with pedestrians and traffic in the Unity version', 'Unity: desktop, rendered with URP.'),
       fig('img/bevy-downtown.png', 'A downtown street in the low-resolution pixelated Bevy version', 'Bevy: low resolution on purpose.')),
     compare(['', 'Web', 'Unity', 'Bevy'], [
-      ['Purpose', 'The first version and concept lab; the only city generator.', 'The desktop client, aiming at parity with the web version first.', 'A port of the game to Rust with a retro look; began as an experiment.'],
+      ['Purpose', 'The first version and concept lab; the only city generator.', 'The desktop client, aiming at parity with the web version first.', 'The current game, in Rust with a retro look.'],
       ['Look', 'Realistic 3D with four quality tiers.', 'Realistic 3D (Unity 6.3, URP) with four quality tiers.', 'Pixelated, 320x180 to 640x360, with day, dusk and night.'],
-      ['Status', 'Maintenance only.', 'Paused while the Bevy port is made. Not dropped.', 'In progress: the joined game is playable on main.'],
+      ['Status', 'Maintenance only.', 'Paused. Not dropped.', 'Active: the version being developed.'],
       ['Platforms', 'A desktop browser.', 'Windows. The project settings cover Linux, but only the Windows build is documented.', 'Windows and Linux.'],
-      ['Playable today', 'The most: missions, police, weapons, vehicles, shops, buses, radio and more.', 'A downtown slice: on foot, guns, cars and bikes, police, shops, garages, missions, weather, saves.', 'Traffic, people, police, weapons, cars, motorbikes, boats, aircraft, the army, the whole story, property, jobs, hideouts, shops, furnished rooms, street life, diving, saves, weather, radio.'],
+      ['Playable today', 'Missions, police, weapons, vehicles, shops, buses, radio and more.', 'A downtown slice: on foot, guns, cars and bikes, police, shops, garages, missions, weather, saves.', 'Traffic, people, police, weapons, cars, motorbikes, boats, aircraft, the army, the whole story, property, jobs, hideouts, shops, furnished rooms, street life, diving, saves, weather, radio.'],
       ['Code', link(REPO, 'kblood/OpenCity'), link(unity.repo, 'kblood/OpenCityUnity'), link(bevy.repo, 'kblood/OpenCityBevy')],
-      ['How to try', link(PLAY, 'Play it in the browser'), link('unity.html#build', 'Build it from source'), link('bevy.html#build', 'Build it from source')],
+      ['How to try', link(`${PLAY}m/0.2/`, 'Play it in the browser'), link('unity.html#build', 'Build it from source'), link('bevy.html#build', 'Build it from source')],
       ['Read more', link('city.html', 'The pages of this site'), link('unity.html', 'Unity version'), link('bevy.html', 'Bevy version')],
     ]),
     h('p', { class: 'muted small' }, 'The pages describe these commits: web ', h('a', { href: `${REPO}/commit/${build.opencity}` }, short(build.opencity)), ', Unity ', commitLink(unity), ` (${unity.date}), Bevy `, commitLink(bevy), ` (${bevy.date}). No downloads are offered for the Unity and Bevy versions.`));

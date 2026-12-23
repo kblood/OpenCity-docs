@@ -425,5 +425,11 @@ let commit = '';
 try { commit = execFileSync('git', ['-C', here, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { /* not a git checkout */ }
 const pins = JSON.parse(readFileSync(join(here, 'versions.lock.json'), 'utf8'));
 writeData('versions.json', pins);
+{ // Bevy build history and plan. Every owner build gets one new entry in content/builds.json; the pinned build must be there.
+  const builds = JSON.parse(readFileSync(join(here, 'content/builds.json'), 'utf8'));
+  if (!builds.some(b => pins.bevy.sha.startsWith(b.commit))) throw new Error(`content/builds.json has no entry for the Bevy pin ${pins.bevy.sha.slice(0, 8)}`);
+  writeData('builds.json', builds);
+  writeData('roadmap.json', JSON.parse(readFileSync(join(here, 'content/roadmap.json'), 'utf8')));
+}
 writeData('build.json', { builtAt: new Date().toISOString().slice(0, 10), repo: REPO, docsRepo: 'https://github.com/kblood/OpenCity-docs', commit, opencity: pinned });
 log(`done: ${(bytes / 1048576).toFixed(1)} MB of assets copied into site/public (relative to ${relative(here, out)})`);

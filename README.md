@@ -2,6 +2,8 @@
 
 The public showcase and documentation site for [OpenCity](https://github.com/kblood/OpenCity): live viewers (animations and scripted scenes, how the animation system works, animals, weapons with a usage demo each, vehicles, radio, city design), the design documents, and credits. Live at <https://www.dionysus.dk/webxr/OpenCity/docs/>.
 
+OpenCity exists in three versions: **Bevy** (active, the game being developed), **web** (maintenance only) and **Unity** (paused). For every new Bevy owner build, add an entry to `content/builds.json` (see `content/site.md`).
+
 The site is built from a **pinned OpenCity commit** (`opencity.lock.json`), the way OpenCity pins GameSystems. Pages import the game's own modules and read its data; the design documents are OpenCity's `docs/**` rendered from the pinned copy. MIT licence.
 
 Needs Node 22.18 or newer (OpenCity's vendor restore step reads TypeScript sources directly).

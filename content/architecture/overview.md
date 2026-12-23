@@ -1,6 +1,8 @@
 # Architecture overview
 
-OpenCity is an original open-world action game that runs in the browser (desktop first, WebXR kept possible). It is a thin game on top of reusable kits.
+OpenCity is an original open-world action game. This overview describes its **web version**, which gets maintenance only. The version being developed is the [Bevy version](bevy.html); the [Unity version](unity.html) is paused.
+
+The web version runs in the browser (desktop first, WebXR kept possible). It is a thin game on top of reusable kits.
 
 ## The stack
 

@@ -1,7 +1,7 @@
 import { chrome, $, h, fail, ready } from '../common.js';
 import { getPins, describes, fig, table, list, code } from '../versions.js';
 
-chrome('versions');
+chrome('unity');
 const app = $('#app');
 try {
   const { unity } = await getPins();
@@ -9,7 +9,7 @@ try {
   app.replaceChildren(
     h('h1', {}, 'Unity version'),
     h('p', { class: 'lede' }, 'The OpenCity desktop client in Unity 6.3 LTS with URP 17.3. The web version stays the only city generator: the city is exported from it, never ported. The first goal is parity with what works in the browser.'),
-    h('p', {}, h('span', { class: 'pill warn' }, 'paused'), ' Paused while the Bevy port is made. It is not dropped.'),
+    h('p', {}, h('span', { class: 'pill warn' }, 'paused'), ' Not developed at the moment, and not dropped. The game being developed is the Bevy version; the web version gets maintenance only.'),
     describes(unity, 'OpenCityUnity'),
     h('div', { class: 'shots two' },
       fig('img/unity-walk.jpg', 'The player on a sidewalk beside pedestrians and passing cars', 'Start of a session on HIGH: pedestrians, traffic and signals. Pictures on this page are from 15 December 2026.'),
