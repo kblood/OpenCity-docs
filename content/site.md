@@ -8,7 +8,7 @@ Everything the pages show comes from that commit: the viewers import the game's 
 
 The pages "Versions of the game", "Unity version" and "Bevy version" are written in this repository, not generated from those repositories. The commits they describe are in `versions.lock.json`, next to the OpenCity pin. To refresh: run `npm run bump-versions`, read the changes behind the printed compare links, update `src/pages/versions.js`, `unity.js` and `bevy.js`, then commit. Only features on main are described as part of a version; work on branches is marked as such.
 
-**For every new Bevy owner build**, as a fixed step: add one entry at the top of `content/builds.json` (`n`, `date`, `commit`, `news`, a `new` list of three to five items, and from build 27 `milestone`), and check `content/roadmap.json` against the plan in the game's `docs/ROADMAP.md`. The build of the site stops if the pinned Bevy commit has no entry.
+**For every new Bevy owner build**, as a fixed step: add one entry at the top of `content/builds.json` (`n`, `date`, `commit`, `news`, a `new` list of three to five items, and from build 28 `milestone`), and check `content/roadmap.json` against the plan in the game's `docs/ROADMAP.md`. The build of the site stops if the pinned Bevy commit has no entry.
 
 ## Pages
 

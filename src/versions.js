@@ -2,8 +2,8 @@
 import { h, getJSON } from './common.js';
 
 export const getPins = () => getJSON('versions.json');
-// Builds up to play-26 go by their play names; from the next one the number is 0.<milestone>.<build>.
-export const buildName = b => (b.n >= 27 ? `0.${b.milestone ?? 5}.${b.n}` : `play-${b.n}`);
+// Builds up to play-27 go by their play names; from play-28 the number is 0.<milestone>.<build>.
+export const buildName = b => (b.n >= 28 ? `0.${b.milestone ?? 5}.${b.n}` : `play-${b.n}`);
 export const pinnedBuild = (builds, pin) => builds.find(b => pin.sha.startsWith(b.commit)) ?? builds[0];
 export const STATUS = [
   ['Bevy', 'bevy.html', 'active', 'The game being developed. All new work goes here.'],
