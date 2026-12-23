@@ -176,7 +176,7 @@ export function bevyAnimals() {
   return h('section', { id: 'bevy' },
     h('h2', {}, 'The Bevy version'),
     h('p', {}, 'Birds, fish and wild animals live by the clock: each kind has its hours and its places. Where they live and how they behave is taken from the source code. Hurting an animal earns nothing, except for game shot by the rules on a ', h('a', { href: 'bevy.html#hunting' }, 'hunting licence'), '.'),
-    h('p', { class: 'muted small' }, 'Testing: the last full run had 1903 tests passed and 0 failed.'),
+    h('p', { class: 'muted small' }, 'Testing: the last full test count we have, from play-16, is 1903 passed and 0 failed.'),
     h('div', { class: 'shots two' },
       shot('bevy-ranger', 'The player at a wooden ranger hut with a board of animal pictures', 'The ranger lends a camera.'),
       shot('bevy-ponies', 'Ponies standing round the player on a field at night', 'Ponies in the open country.'),

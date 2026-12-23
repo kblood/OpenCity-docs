@@ -9,7 +9,7 @@ const DISTRICT_LABEL = { downtown: 'Downtown (Ledger Heights)', suburbs: 'Suburb
 const PLANNED = [
   ['Cars', 'Four platforms: P1 compact, P2 midsize, P3 body-on-frame, P4 truck (the Tolvan box truck is the first P4). New car bodies cut into real parts (doors, bonnet, glass panes, lamps, wheels with brakes).', 'A new car body (A8) and new paint, metal and glass materials (M1-E, in progress for 0.3) come first.'],
   ['Motorcycles', 'Sport, cruiser and dirt, with lean, rider poses and their own dynamics.', 'Not in the web version. In Unity and Bevy.'],
-  ['Bicycles', 'City, road and BMX, with pedalling poses.', 'Not in the web version. One in Unity.'],
+  ['Bicycles', 'City, road and BMX, with pedalling poses.', 'Not in the web version. One in Unity, two in Bevy.'],
   ['Boats', 'A planing runabout and a displacement launch, built on the game\'s water.', 'Not in the web version. Nine in Bevy.'],
   ['Helicopters', 'A light utility helicopter with an arcade-to-sim assist. The police helicopter that exists today is a scripted prop with no flight model.', 'Cannot be flown in the web version. Flyable in Bevy.'],
   ['Small planes', 'A light single-prop plane; jets later.', 'Not in the web version. In Bevy.'],
@@ -18,7 +18,7 @@ const PLANNED = [
 function versions() {
   const rows = [
     ['Six cars and trucks', 'yes', 'yes', 'yes'], ['City bus', 'yes', 'no', 'yes'], ['More private cars', 'no', 'no', 'eight'], ['Tow truck', 'no', 'no', 'yes'], ['Tram and ferry', 'no', 'no', 'yes'], ['Police, ambulance, fire and goods vehicles of their own', 'reuse the six cars', 'no', 'yes'],
-    ['Motorbikes', 'no', 'one, and a bicycle', 'four'], ['Boats', 'no', 'no', 'nine'], ['Aircraft', 'police helicopter, not flyable', 'police helicopter, not flyable', 'seven, flyable'], ['Army vehicles', 'no', 'no', 'four']];
+    ['Motorbikes', 'no', 'one', 'four'], ['Bicycles', 'no', 'one', 'two'], ['Boats', 'no', 'no', 'nine'], ['Aircraft', 'police helicopter, not flyable', 'police helicopter, not flyable', 'seven, flyable'], ['Army vehicles', 'no', 'no', 'four']];
   return h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['', 'Web', 'Unity', 'Bevy'].map(t => h('th', {}, t)))),
     h('tbody', {}, rows.map(([name, ...cells]) => h('tr', {}, h('th', {}, name), cells.map(c => h('td', {}, c)))))));
 }

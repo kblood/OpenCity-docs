@@ -32,7 +32,7 @@ export const FLEET = [
     ['burdock_tractor', 'Burdock Tractor', 49, 2, BEVY, 'The farm’s tractor at Sorrel End, with a harrow behind for the field work.'],
     ['city_bus', 'City Bus', 86, 4, BEVY, 'Low-floor bus on three lines. The Hangline tram and the ferry have no picture here.'],
   ]],
-  ['Motorbikes', 'Two stand by the start, more at kerbs and some in traffic. The Unity version has a motorcycle and a bicycle of its own; the web version has neither.', [
+  ['Motorbikes', 'Two stand by the start, more at kerbs and some in traffic. The Bevy version also has two bicycles, not pictured here. The Unity version has a motorcycle and a bicycle of its own; the web version has neither.', [
     ['basalt_roadster', 'Basalt 650', 198, 2, BEVY, 'A big bike with six gears.'],
     ['pip_commuter', 'Pip 125', 104, 2, BEVY, 'The small commuter bike, with five gears.'],
     ['wisp_scooter', 'Wisp 110', 94, 2, BEVY, 'Scooter with a box on the back.'],
