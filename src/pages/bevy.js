@@ -286,10 +286,10 @@ try {
     h('h3', {}, 'Known limits'),
     list([
       'The story missions have not been played from start to end in one game yet.',
-      'Play scripts go through missions and errands by the keys, one at a time. Of the 32 main missions, they have reached the end of 23 at least once in versions 0.5.33 to 0.5.35: 1 to 7, 11 to 14, 16, 17, 18 (Cleaning Rota; Heavy Goods not yet), 20 to 24, 27, 29, 30 and 32 (one of its two endings). They have not yet reached the end of 8, 9, 10, 15, 19, 25, 26, 28 and 31; that does not show that these cannot be finished.',
-      'All 30 errands have a play script, and one of the 25 side stories. Which of the errands reach their end with 0.5.35 is not listed here.',
+      'Play scripts go through missions and errands by the keys, one at a time. Of the 32 main missions, they have reached the end of 25 at least once in versions 0.5.33 to 0.5.36: 1 to 7, 11 to 14, 16, 17, 18 (Cleaning Rota; Heavy Goods not yet), 20 to 24, 26, 27, 29 to 31 and 32 (both endings). In the run of 0.5.36, mission 5 is reached only with the test player protected from being pulled out of the car by the police. They have not yet reached the end of 8, 9, 10, 15, 19, 25 and 28; that does not show that these cannot be finished.',
+      'All 30 errands have a play script, and one of the 25 side stories. Which of the errands reach their end with 0.5.36 is not listed here.',
       'The gamepad has been tried with a simulated pad only, not with a real controller.',
-      'The last full test run had 2538 tests passed, 0 failed. In the play run of 0.5.35, 200 of 228 scripts passed, with no crash. What 0.5.35 costs in frame time has not been measured.',
+      'The last full test run had 2547 tests passed, 0 failed. In the play run of 0.5.36, 206 of 228 scripts passed, with no crash. What 0.5.36 costs in frame time has not been measured.',
       'In a boat a subtitle of two lines pushes the F GET OFF hint over the lower fifth of the dials.',
       'The swimming tip can stay up in a boat.',
       'At three stars a shot-up car among the police explodes within about 20 seconds. That is as meant, and has not been tuned.',
