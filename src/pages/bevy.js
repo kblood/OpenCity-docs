@@ -357,7 +357,7 @@ try {
     code(`git clone ${bevy.repo}\ncd OpenCityBevy\nnode tools/fetch-assets.mjs     # city and cars, every file checked\ncargo run --release`),
     h('p', {}, 'The first fetch makes the city with the exporter of the web version at a pinned commit and takes a few minutes. To make a folder that runs by double-click:'),
     code('node tools/build-release.mjs\nnode tools/package.mjs --out <folder>'),
-    h('p', {}, 'On Linux the same commands make the Linux version, started with ./OpenCityBevy; it needs a Vulkan driver. It has been tested with AMD graphics; it has not yet been tried with NVIDIA\'s driver on Linux.'),
+    h('p', {}, 'On Linux the same commands make the Linux version, started with ./OpenCityBevy; it needs a Vulkan driver. It has been tested with AMD and Intel graphics, and since 0.5.50 with an NVIDIA RTX 5090. A copy runs only on systems about as new as the one it was built on, or newer.'),
     h('p', {}, 'The program and its window have an icon: a road into the city at sunset.'),
     h('h2', {}, 'How it is tested'),
     list([
