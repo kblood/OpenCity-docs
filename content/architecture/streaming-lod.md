@@ -8,6 +8,10 @@
 - **Static instancing.** Props, signs, trees and building modules go through `static-instances` with one material per atlas, so draws stay low; a frame costs about 18 microseconds per draw on the main thread, which is the real limit.
 - **Simulation LOD.** Agents update at FULL, REDUCED, COARSE or DORMANT rates depending on distance, visibility and importance, and only 0 to 5 cars are real physics bodies (the rest follow lanes with kinematic proxies).
 
+## The Rust edition (Bevy)
+
+Since 0.5.81 the meshes of the 50 tiles (192 m) come and go with the camera (`src/stream.rs`). A tile has two layers, what is seen from afar and the small things that are drawn close by, each with a lead (asked for before it is seen) and a wider band in which it is kept. Tiles are built on a background thread; after a jump, what is missing is built in that very frame. The rules keep the whole city in memory. On a PC the graphics card holds 681 MB instead of 971 MB. The browser build still loads everything.
+
 ## Planned (research R4, R7)
 
 R4 compared the approach with how large open-world games stream and concluded browser-first is viable at a deliberately smaller scale: a dense metro, a rich 200 m near field, a cheap far field to 8 to 12 km. The ranked plan: far-field skyline impostors, far traffic, fast first load (meshopt, Draco, KTX2 instead of about 90 MB of raw GLBs), far crowds with cross-fades, and lazy worker-generated tiles. R7 adds 192 m tiles that grow with real-size blocks. Both are scheduled for milestone 0.4.
